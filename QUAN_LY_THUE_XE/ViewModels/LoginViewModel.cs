@@ -1,9 +1,10 @@
-﻿using System.Windows;
+using System;
+using System.Windows;
 using System.Windows.Input;
 using QUAN_LY_THUE_XE.Data;
 using QUAN_LY_THUE_XE.Helpers;
-using QUAN_LY_THUE_XE.Models;
 using QUAN_LY_THUE_XE.Services;
+using QUAN_LY_THUE_XE.Views;
 
 namespace QUAN_LY_THUE_XE.ViewModels
 {
@@ -24,7 +25,6 @@ namespace QUAN_LY_THUE_XE.ViewModels
             {
                 _tenDangNhap = value;
                 OnPropertyChanged();
-                // Khi người dùng gõ chữ, tự động xóa thông báo lỗi
                 if (!string.IsNullOrWhiteSpace(_tenDangNhap)) LoiTenDangNhap = "";
             }
         }
@@ -36,12 +36,10 @@ namespace QUAN_LY_THUE_XE.ViewModels
             {
                 _matKhau = value;
                 OnPropertyChanged();
-                // Khi người dùng gõ chữ, tự động xóa thông báo lỗi
                 if (!string.IsNullOrWhiteSpace(_matKhau)) LoiMatKhau = "";
             }
         }
 
-        // Các thuộc tính báo lỗi riêng biệt cho từng ô nhập
         public string LoiTenDangNhap
         {
             get => _loiTenDangNhap;
@@ -67,31 +65,47 @@ namespace QUAN_LY_THUE_XE.ViewModels
         }
 
         public ICommand DangNhapCommand { get; }
+        public ICommand MoDangKyCommand { get; }
 
         public LoginViewModel()
         {
-            var context = new AppDbContext();
-            _authService = new AuthService(context);
+            _authService = new AuthService(new AppDbContext());
             DangNhapCommand = new RelayCommand(ThucHienDangNhap);
+            MoDangKyCommand = new RelayCommand(MoManHinhDangKy);
+        }
+
+        private void MoManHinhDangKy(object? parameter)
+        {
+            try
+            {
+                var regWindow = new RegisterWindow();
+                if (parameter is Window ownerWindow)
+                {
+                    regWindow.Owner = ownerWindow;
+                }
+                regWindow.ShowDialog();
+            }
+            catch (Exception ex)
+            {
+                LogService.GhiLoi(ex, "LoginViewModel.MoManHinhDangKy");
+                MessageBox.Show("Không thể mở màn hình đăng ký.", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private void ThucHienDangNhap(object? parameter)
         {
-            // Reset các thông báo lỗi cũ
             LoiTenDangNhap = "";
             LoiMatKhau = "";
             ThongBaoLoi = "";
 
             bool coLoi = false;
 
-            // 1. VALIDATION TÊN ĐĂNG NHẬP
             if (string.IsNullOrWhiteSpace(TenDangNhap))
             {
                 LoiTenDangNhap = "Vui lòng nhập tên đăng nhập!";
                 coLoi = true;
             }
 
-            // 2. VALIDATION MẬT KHẨU
             if (string.IsNullOrWhiteSpace(MatKhau))
             {
                 LoiMatKhau = "Vui lòng nhập mật khẩu!";
@@ -103,28 +117,44 @@ namespace QUAN_LY_THUE_XE.ViewModels
                 coLoi = true;
             }
 
-            // Nếu có lỗi nhập liệu thì dừng lại ngay, không truy vấn CSDL
             if (coLoi) return;
 
-            // 3. XÁC THỰC VỚI CSDL
-            var taiKhoan = _authService.KiemTraDangNhap(TenDangNhap, MatKhau);
-
-            if (taiKhoan != null)
+            try
             {
-                // Đăng nhập thành công -> Mở MainWindow
-                MainWindow mainWin = new MainWindow();
-                mainWin.Show();
+                using var context = new AppDbContext();
+                var auth = new AuthService(context);
+                var taiKhoan = auth.KiemTraDangNhap(TenDangNhap, MatKhau, out string thongBao);
 
-                // Đóng cửa sổ Login
-                if (parameter is Window currentWindow)
+                if (taiKhoan != null)
                 {
-                    currentWindow.Close();
+                    UserSession.CurrentTaiKhoan = taiKhoan;
+                    UserSession.CurrentKhachHang = taiKhoan.KhachHang;
+
+                    LogService.GhiNhatKy(
+                        "DangNhap",
+                        "TaiKhoan",
+                        $"Tài khoản '{taiKhoan.TenDangNhap}' đăng nhập thành công (Vai trò: {taiKhoan.VaiTro})");
+
+                    Window nextWindow = UserSession.IsKhachHang
+                        ? new CustomerWindow()
+                        : new MainWindow();
+
+                    nextWindow.Show();
+
+                    if (parameter is Window currentWindow)
+                    {
+                        currentWindow.Close();
+                    }
+                }
+                else
+                {
+                    ThongBaoLoi = thongBao;
                 }
             }
-            else
+            catch (Exception ex)
             {
-                // Thông báo chung khi sai tài khoản hoặc mật khẩu
-                ThongBaoLoi = "Tên đăng nhập hoặc mật khẩu không chính xác!";
+                LogService.GhiLoi(ex, "LoginViewModel.ThucHienDangNhap");
+                ThongBaoLoi = "Có lỗi khi kết nối CSDL. Vui lòng kiểm tra logs/error.log.";
             }
         }
     }

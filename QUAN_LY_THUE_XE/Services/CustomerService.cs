@@ -1,84 +1,185 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Microsoft.EntityFrameworkCore;
+using QUAN_LY_THUE_XE.Data;
 using QUAN_LY_THUE_XE.Models;
-using System.Data;
 
 namespace QUAN_LY_THUE_XE.Services
 {
-   
-    /// Tầng Service trung gian giữa ViewModel và Model (KhachHang).
-    /// Mọi truy vấn SQL đều đi qua KhachHang → KHProvider → SQL Server.
-    
+    /// <summary>
+    /// Tầng Service EF Core cho Module Quản lý Khách hàng (bảng KhachHangs).
+    /// [Khung sạch dành cho bạn Hoàng phát triển CRUD, validation 2 lớp và lịch sử thuê].
+    /// </summary>
     public class CustomerService
     {
-        // Lấy toàn bộ danh sách khách hàng, chuyển từ DataTable sang List<KhachHang>.
         public List<KhachHang> LayTatCaKhachHang()
         {
-            var dt = new KhachHang().LayTatCaKhachHang();
-            return ChuyenDataTableSangList(dt);
+            try
+            {
+                using var context = new AppDbContext();
+                return context.KhachHangs
+                    .AsNoTracking()
+                    .OrderBy(k => k.HoTen)
+                    .ToList();
+            }
+            catch (Exception ex)
+            {
+                LogService.GhiLoi(ex, "CustomerService.LayTatCaKhachHang");
+                return new List<KhachHang>();
+            }
         }
 
-        // Tìm khách hàng theo từ khóa (CCCD hoặc SĐT).
         public List<KhachHang> TimKiemKhachHang(string tuKhoa)
         {
-            var dt = new KhachHang().TimKiemKhachHang(tuKhoa);
-            return ChuyenDataTableSangList(dt);
+            try
+            {
+                using var context = new AppDbContext();
+                if (string.IsNullOrWhiteSpace(tuKhoa))
+                    return LayTatCaKhachHang();
+
+                string kw = tuKhoa.Trim();
+                return context.KhachHangs
+                    .AsNoTracking()
+                    .Where(k => k.HoTen.Contains(kw)
+                             || k.CCCD.Contains(kw)
+                             || k.SoDienThoai.Contains(kw))
+                    .OrderBy(k => k.HoTen)
+                    .ToList();
+            }
+            catch (Exception ex)
+            {
+                LogService.GhiLoi(ex, "CustomerService.TimKiemKhachHang");
+                return new List<KhachHang>();
+            }
         }
 
-        // Thêm khách hàng mới vào SQL Server. Trả về số dòng bị ảnh hưởng.
-        public int ThemKhachHang(KhachHang kh)
+        public bool ThemKhachHang(KhachHang kh, out string thongBao)
         {
-            return new KhachHang().ThemKhachHang(kh);
-        }
+            thongBao = string.Empty;
+            try
+            {
+                using var context = new AppDbContext();
 
-        // Cập nhật thông tin khách hàng. Trả về số dòng bị ảnh hưởng.
-        public int CapNhatKhachHang(KhachHang kh)
-        {
-            return new KhachHang().CapNhatKhachHang(kh);
-        }
-
-        // Xóa khách hàng theo mã. Trả về số dòng bị ảnh hưởng.
-        public int XoaKhachHang(int maKH)
-        {
-            return new KhachHang().XoaKhachHang(maKH);
-        }
-
-        // Lấy mã khách hàng kế tiếp (MAX(MaKH) + 1).
-        public int LayMaKHKeTiep()
-        {
-            return new KhachHang().LayMaKHKeTiep();
-        }
-
-        // Đếm tổng số khách hàng (cho badge hiển thị trên giao diện).
-        public int DemTongKhachHang()
-        {
-            var dt = new KhachHang().LayTatCaKhachHang();
-            return dt.Rows.Count;
-        }
-
-        // Chuyển đổi DataTable (kết quả SQL) thành List<KhachHang> để ViewModel có thể bind.
-        private static List<KhachHang> ChuyenDataTableSangList(DataTable dt)
-        {
-            return dt.AsEnumerable()
-                .Select(row => new KhachHang
+                if (context.KhachHangs.Any(k => k.CCCD == kh.CCCD.Trim()))
                 {
-                    MaKH = Convert.ToInt32(row["MaKH"]),
-                    CCCD = DocCot(row, "CCCD"),
-                    HoTen = DocCot(row, "HoTen"),
-                    SODT = DocCot(row, "SODT"),
-                    GPLX = DocCot(row, "GPLX"),
-                    IsBlacklisted = dt.Columns.Contains("IsBlacklisted")
-                        && !row.IsNull("IsBlacklisted")
-                        && Convert.ToBoolean(row["IsBlacklisted"])
-                })
-                .ToList();
+                    thongBao = $"Số CCCD '{kh.CCCD}' đã tồn tại trong hệ thống.";
+                    return false;
+                }
+
+                kh.CCCD = kh.CCCD.Trim();
+                kh.HoTen = kh.HoTen.Trim();
+                kh.SoDienThoai = kh.SoDienThoai.Trim();
+                kh.GPLX = (kh.GPLX ?? string.Empty).Trim();
+                kh.DiaChi = (kh.DiaChi ?? string.Empty).Trim();
+                kh.GhiChu = (kh.GhiChu ?? string.Empty).Trim();
+
+                context.KhachHangs.Add(kh);
+                context.SaveChanges();
+
+                LogService.GhiNhatKy("ThemKhachHang", $"KhachHang #{kh.MaKH}", $"Thêm khách hàng {kh.HoTen} (CCCD: {kh.CCCD})");
+                thongBao = $"Đã thêm khách hàng {kh.HoTen} thành công.";
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LogService.GhiLoi(ex, "CustomerService.ThemKhachHang");
+                thongBao = $"Lỗi khi thêm khách hàng: {ex.Message}";
+                return false;
+            }
         }
 
-        // Đọc giá trị cột an toàn — trả về chuỗi rỗng nếu cột không tồn tại hoặc null.
-        private static string DocCot(DataRow row, string tenCot)
+        public bool CapNhatKhachHang(KhachHang kh, out string thongBao)
         {
-            return row.Table.Columns.Contains(tenCot) && !row.IsNull(tenCot)
-                ? Convert.ToString(row[tenCot]) ?? string.Empty
-                : string.Empty;
+            thongBao = string.Empty;
+            try
+            {
+                using var context = new AppDbContext();
+                var existing = context.KhachHangs.FirstOrDefault(k => k.MaKH == kh.MaKH);
+                if (existing == null)
+                {
+                    thongBao = "Không tìm thấy khách hàng cần cập nhật.";
+                    return false;
+                }
+
+                string cccdMoi = kh.CCCD.Trim();
+                if (context.KhachHangs.Any(k => k.CCCD == cccdMoi && k.MaKH != kh.MaKH))
+                {
+                    thongBao = $"Số CCCD '{cccdMoi}' đã thuộc về khách hàng khác.";
+                    return false;
+                }
+
+                existing.HoTen = kh.HoTen.Trim();
+                existing.CCCD = cccdMoi;
+                existing.SoDienThoai = kh.SoDienThoai.Trim();
+                existing.GPLX = (kh.GPLX ?? string.Empty).Trim();
+                existing.HanGPLX = kh.HanGPLX;
+                existing.DiaChi = (kh.DiaChi ?? string.Empty).Trim();
+                existing.GhiChu = (kh.GhiChu ?? string.Empty).Trim();
+
+                context.SaveChanges();
+                LogService.GhiNhatKy("CapNhatKhachHang", $"KhachHang #{existing.MaKH}", $"Cập nhật hồ sơ khách hàng {existing.HoTen}");
+                thongBao = $"Đã cập nhật thông tin khách hàng {existing.HoTen}.";
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LogService.GhiLoi(ex, "CustomerService.CapNhatKhachHang");
+                thongBao = $"Lỗi khi cập nhật khách hàng: {ex.Message}";
+                return false;
+            }
+        }
+
+        public bool XoaKhachHang(int maKH, out string thongBao)
+        {
+            thongBao = string.Empty;
+            try
+            {
+                using var context = new AppDbContext();
+                var existing = context.KhachHangs.FirstOrDefault(k => k.MaKH == maKH);
+                if (existing == null)
+                {
+                    thongBao = "Không tìm thấy khách hàng.";
+                    return false;
+                }
+
+                if (context.DonThues.Any(d => d.MaKH == maKH))
+                {
+                    thongBao = "Không thể xóa khách hàng đã có lịch sử hợp đồng thuê xe.";
+                    return false;
+                }
+
+                context.KhachHangs.Remove(existing);
+                context.SaveChanges();
+                LogService.GhiNhatKy("XoaKhachHang", $"KhachHang #{maKH}", $"Đã xóa khách hàng {existing.HoTen}");
+                thongBao = $"Đã xóa khách hàng {existing.HoTen}.";
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LogService.GhiLoi(ex, "CustomerService.XoaKhachHang");
+                thongBao = $"Lỗi khi xóa khách hàng: {ex.Message}";
+                return false;
+            }
+        }
+
+        public List<DonThue> LayLichSuThueTheoKhachHang(int maKH)
+        {
+            try
+            {
+                using var context = new AppDbContext();
+                return context.DonThues
+                    .AsNoTracking()
+                    .Include(d => d.Xe)
+                    .Where(d => d.MaKH == maKH)
+                    .OrderByDescending(d => d.NgayTao)
+                    .ToList();
+            }
+            catch (Exception ex)
+            {
+                LogService.GhiLoi(ex, "CustomerService.LayLichSuThueTheoKhachHang");
+                return new List<DonThue>();
+            }
         }
     }
 }
-

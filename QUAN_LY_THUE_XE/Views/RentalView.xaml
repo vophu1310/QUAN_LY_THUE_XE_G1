@@ -127,7 +127,7 @@
                                                 <materialDesign:PackIcon Kind="AccountCircleOutline" Width="20" Height="20" Foreground="#059669" VerticalAlignment="Center"/>
                                                 <TextBlock Text="{Binding HoTen}" FontWeight="Bold" Margin="8,0,0,0" VerticalAlignment="Center"/>
                                                 <TextBlock Text=" • SĐT: " Foreground="#94A3B8" Margin="8,0,0,0" VerticalAlignment="Center"/>
-                                                <TextBlock Text="{Binding SDT}" Foreground="#64748B" VerticalAlignment="Center"/>
+                                                <TextBlock Text="{Binding SoDienThoai}" Foreground="#64748B" VerticalAlignment="Center"/>
                                             </StackPanel>
                                         </DataTemplate>
                                     </ComboBox.ItemTemplate>
@@ -138,7 +138,7 @@
                                         <StackPanel>
                                             <TextBlock Text="{Binding KhachHangDuocChon.HoTen, FallbackValue='Chưa chọn khách hàng'}" FontWeight="Bold" FontSize="14" Foreground="#065F46"/>
                                             <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
-                                                <TextBlock Text="{Binding KhachHangDuocChon.SDT, FallbackValue='--'}" FontSize="12" Foreground="#047857"/>
+                                                <TextBlock Text="{Binding KhachHangDuocChon.SoDienThoai, FallbackValue='--'}" FontSize="12" Foreground="#047857"/>
                                                 <TextBlock Text=" • Thành viên thân thiết" FontSize="12" Foreground="#047857"/>
                                             </StackPanel>
                                         </StackPanel>
@@ -277,13 +277,13 @@
 
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
                                     <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="8,3" Margin="0,0,6,0">
-                                        <TextBlock Text="Automatic" FontSize="11" Foreground="#475569"/>
+                                        <TextBlock Text="{Binding XeDuocChon.HopSo, TargetNullValue='Tự động'}" FontSize="11" Foreground="#475569"/>
                                     </Border>
                                     <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="8,3" Margin="0,0,6,0">
                                         <TextBlock Text="{Binding XeDuocChon.SoChoNgoi, TargetNullValue='---', StringFormat='{}{0} chỗ'}" FontSize="11" Foreground="#475569"/>
                                     </Border>
                                     <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="8,3">
-                                        <TextBlock Text="Xăng" FontSize="11" Foreground="#475569"/>
+                                        <TextBlock Text="{Binding XeDuocChon.LoaiNhienLieu, TargetNullValue='Xăng'}" FontSize="11" Foreground="#475569"/>
                                     </Border>
                                 </StackPanel>
 
@@ -508,7 +508,7 @@
                                     <DataTemplate>
                                         <StackPanel VerticalAlignment="Center">
                                             <TextBlock Text="{Binding KhachHang.HoTen}" FontWeight="Bold" Foreground="#0F172A"/>
-                                            <TextBlock Text="{Binding KhachHang.SDT}" FontSize="11" Foreground="#64748B"/>
+                                            <TextBlock Text="{Binding KhachHang.SoDienThoai}" FontSize="11" Foreground="#64748B"/>
                                         </StackPanel>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
@@ -531,8 +531,8 @@
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding NgayThue, StringFormat='Từ: {0:dd/MM/yyyy}'}" FontSize="12" Foreground="#475569"/>
-                                            <TextBlock Text="{Binding NgayTra, StringFormat='Đến: {0:dd/MM/yyyy}'}" FontSize="12" Foreground="#475569"/>
+                                            <TextBlock Text="{Binding NgayBatDau, StringFormat='Từ: {0:dd/MM/yyyy}'}" FontSize="12" Foreground="#475569"/>
+                                            <TextBlock Text="{Binding NgayKetThuc, StringFormat='Đến: {0:dd/MM/yyyy}'}" FontSize="12" Foreground="#475569"/>
                                         </StackPanel>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
@@ -543,8 +543,8 @@
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding TongTienDuKien, StringFormat='{}{0:N0} đ'}" FontWeight="Bold" Foreground="#0F172A"/>
-                                            <TextBlock Text="{Binding TienCoc, StringFormat='Cọc: {0:N0} đ'}" FontSize="11" Foreground="#059669"/>
+                                            <TextBlock Text="{Binding TienThueDuKien, StringFormat='{}{0:N0} đ'}" FontWeight="Bold" Foreground="#0F172A"/>
+                                            <TextBlock Text="{Binding TienCocGiuCho, StringFormat='Cọc: {0:N0} đ'}" FontSize="11" Foreground="#059669"/>
                                         </StackPanel>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
@@ -559,10 +559,10 @@
                                                 <Style TargetType="Border">
                                                     <Setter Property="Background" Value="#FEF3C7"/>
                                                     <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding TrangThai}" Value="Đang thuê">
+                                                        <DataTrigger Binding="{Binding TrangThai}" Value="DangThue">
                                                             <Setter Property="Background" Value="#DCFCE7"/>
                                                         </DataTrigger>
-                                                        <DataTrigger Binding="{Binding TrangThai}" Value="Đã hoàn thành">
+                                                        <DataTrigger Binding="{Binding TrangThai}" Value="HoanThanh">
                                                             <Setter Property="Background" Value="#F1F5F9"/>
                                                         </DataTrigger>
                                                     </Style.Triggers>
@@ -573,10 +573,10 @@
                                                     <Style TargetType="TextBlock">
                                                         <Setter Property="Foreground" Value="#D97706"/>
                                                         <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding TrangThai}" Value="Đang thuê">
+                                                            <DataTrigger Binding="{Binding TrangThai}" Value="DangThue">
                                                                 <Setter Property="Foreground" Value="#15803D"/>
                                                             </DataTrigger>
-                                                            <DataTrigger Binding="{Binding TrangThai}" Value="Đã hoàn thành">
+                                                            <DataTrigger Binding="{Binding TrangThai}" Value="HoanThanh">
                                                                 <Setter Property="Foreground" Value="#64748B"/>
                                                             </DataTrigger>
                                                         </Style.Triggers>
@@ -602,7 +602,7 @@
                                                 <Style TargetType="Button">
                                                     <Setter Property="Visibility" Value="Visible"/>
                                                     <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding TrangThai}" Value="Đã hoàn thành">
+                                                        <DataTrigger Binding="{Binding TrangThai}" Value="HoanThanh">
                                                             <Setter Property="Visibility" Value="Collapsed"/>
                                                         </DataTrigger>
                                                     </Style.Triggers>

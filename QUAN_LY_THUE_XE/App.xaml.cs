@@ -1,5 +1,8 @@
-﻿using System.Windows;
+using System;
+using System.Windows;
+using System.Windows.Threading;
 using QUAN_LY_THUE_XE.Data;
+using QUAN_LY_THUE_XE.Services;
 
 namespace QUAN_LY_THUE_XE
 {
@@ -9,11 +12,36 @@ namespace QUAN_LY_THUE_XE
         {
             base.OnStartup(e);
 
-            // Tự động khởi tạo CSDL và nạp dữ liệu mẫu
-            using (var context = new AppDbContext())
+            // Chặn mọi ngoại lệ không kiểm soát trên UI thread để app không bị crash đột ngột
+            DispatcherUnhandledException += App_DispatcherUnhandledException;
+
+            try
             {
-                DbInitializer.Initialize(context);
+                using var context = new AppDbContext();
+                context.Database.EnsureCreated();
+                DbInitializer.SeedData(context);
             }
+            catch (Exception ex)
+            {
+                LogService.GhiLoi(ex, "App.OnStartup");
+                MessageBox.Show(
+                    $"Không thể khởi tạo hoặc kết nối tới cơ sở dữ liệu SQL Server LocalDB:\n{ex.Message}\n\n" +
+                    "Vui lòng kiểm tra dịch vụ (localdb)\\mssqllocaldb và xem chi tiết trong file logs/error.log.",
+                    "Lỗi kết nối Cơ sở dữ liệu",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+        }
+
+        private void App_DispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
+        {
+            LogService.GhiLoi(e.Exception, "DispatcherUnhandledException");
+            MessageBox.Show(
+                $"Đã xảy ra lỗi ngoài ý muốn: {e.Exception.Message}\nChi tiết đã được ghi nhận vào logs/error.log.",
+                "Thông báo hệ thống",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            e.Handled = true;
         }
     }
 }

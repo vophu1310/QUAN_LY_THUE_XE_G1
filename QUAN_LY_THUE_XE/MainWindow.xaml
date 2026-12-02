@@ -4,13 +4,80 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        xmlns:vm="clr-namespace:QUAN_LY_THUE_XE.ViewModels"
+        xmlns:views="clr-namespace:QUAN_LY_THUE_XE.Views"
         mc:Ignorable="d"
         Title="Hệ thống Quản lý Thuê xe - GROUP 1" 
         Height="820" Width="1350"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
         AllowsTransparency="True"
-        Background="Transparent">
+        Background="Transparent"
+        x:Name="MainWin">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <!-- Style chuẩn cho nút điều hướng Sidebar xanh rêu GROUP 1 -->
+        <Style x:Key="SidebarNavButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#A2B7AD"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="NavBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="10"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="NavBorder" Property="Background" Value="#1D3E32"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="Tag" Value="Active">
+                                <Setter TargetName="NavBorder" Property="Background" Value="#24473B"/>
+                                <Setter Property="Foreground" Value="White"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- DataTemplate ánh xạ ViewModel -> View -->
+        <DataTemplate DataType="{x:Type vm:RentalViewModel}">
+            <views:RentalView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:OrderApprovalViewModel}">
+            <views:OrderApprovalView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:HandoverViewModel}">
+            <views:HandoverView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:VehicleViewModel}">
+            <views:VehicleView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CustomerManageViewModel}">
+            <views:CustomerManageView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:DashboardViewModel}">
+            <views:DashboardView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:AdminMonitorViewModel}">
+            <views:AdminMonitorView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:AuditLogViewModel}">
+            <views:AuditLogView/>
+        </DataTemplate>
+    </Window.Resources>
 
     <!-- Khung viền ngoài bo tròn 16px bao trọn màn hình -->
     <Border CornerRadius="16" Background="#F8FAFC" ClipToBounds="True">
@@ -31,115 +98,189 @@
                         <TextBlock Text="Quản lý thuê xe" FontSize="11" Foreground="#8FA39A" Margin="0,4,0,0"/>
                     </StackPanel>
 
-                    <!-- 2. BOTTOM: HỖ TRỢ & CÀI ĐẶT -->
+                    <!-- 2. BOTTOM: THÔNG TIN TÀI KHOẢN & ĐĂNG XUẤT -->
                     <StackPanel DockPanel.Dock="Bottom" Margin="0,20,0,0">
-                        <TextBlock Text="Hỗ trợ" FontSize="11" Foreground="#658176" Margin="12,0,0,8"/>
-                        <Button Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Left" Padding="12,10" Foreground="#A2B7AD" Cursor="Hand">
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon Kind="CogOutline" Width="18" Height="18" VerticalAlignment="Center"/>
-                                <TextBlock Text="Cài đặt" Margin="12,0,0,0" FontSize="13"/>
+                        <Border Background="#1B3C30" CornerRadius="10" Padding="12,10" Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock Text="{Binding TenNguoiDung}" FontSize="13" FontWeight="Bold" Foreground="White"/>
+                                <TextBlock Text="{Binding VaiTroHienThi}" FontSize="11" Foreground="#8FA39A" Margin="0,2,0,0"/>
                             </StackPanel>
-                        </Button>
-                        <Button Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Left" Padding="12,10" Foreground="#A2B7AD" Cursor="Hand">
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon Kind="HelpCircleOutline" Width="18" Height="18" VerticalAlignment="Center"/>
-                                <TextBlock Text="Trung tâm trợ giúp" Margin="12,0,0,0" FontSize="13"/>
-                            </StackPanel>
-                        </Button>
-                    </StackPanel>
-
-                    <!-- 3. MIDDLE: DANH MỤC MENU CHÍNH -->
-                    <StackPanel>
-                        <TextBlock Text="QUẢN LÝ CHUNG" FontSize="10" FontWeight="SemiBold" Foreground="#658176" Margin="12,0,0,12"/>
-
-                        <!-- Tổng quan -->
-                        <Button Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Left" Padding="12,10" Foreground="#A2B7AD" Cursor="Hand" Margin="0,0,0,4">
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon Kind="ViewDashboardOutline" Width="18" Height="18" VerticalAlignment="Center"/>
-                                <TextBlock Text="Tổng quan" Margin="12,0,0,0" FontSize="13"/>
-                            </StackPanel>
-                        </Button>
-
-                        <!-- Đặt lịch (có Badge 12) -->
-                        <Button Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Left" Padding="12,10" Foreground="#A2B7AD" Cursor="Hand" Margin="0,0,0,4">
-                            <DockPanel LastChildFill="False" Width="180">
-                                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
-                                    <materialDesign:PackIcon Kind="CalendarClock" Width="18" Height="18" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Đặt lịch" Margin="12,0,0,0" FontSize="13"/>
-                                </StackPanel>
-                                <Border DockPanel.Dock="Right" Background="#B88A44" CornerRadius="8" Padding="6,1" VerticalAlignment="Center">
-                                    <TextBlock Text="12" FontSize="11" Foreground="White" FontWeight="Bold"/>
-                                </Border>
-                            </DockPanel>
-                        </Button>
-
-                        <!-- Phương tiện -->
-                        <Button x:Name="BtnNavPhuongTien" Click="BtnNavPhuongTien_Click"
-                                Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Left" Padding="12,10" Foreground="#A2B7AD" Cursor="Hand" Margin="0,0,0,4">
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon Kind="CarMultiple" Width="18" Height="18" VerticalAlignment="Center"/>
-                                <TextBlock Text="Phương tiện" Margin="12,0,0,0" FontSize="13"/>
-                            </StackPanel>
-                        </Button>
-
-                        <!-- Khách hàng -->
-                        <Button x:Name="BtnNavKhachHang" Click="BtnNavKhachHang_Click"
-                                Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Left" Padding="12,10" Foreground="#A2B7AD" Cursor="Hand" Margin="0,0,0,4">
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon Kind="AccountGroupOutline" Width="18" Height="18" VerticalAlignment="Center"/>
-                                <TextBlock Text="Khách hàng" Margin="12,0,0,0" FontSize="13"/>
-                            </StackPanel>
-                        </Button>
-
-                        <!-- Hợp đồng (Active mặc định) -->
-                        <Border x:Name="BorderNavHopDong" Background="#24473B" CornerRadius="10" Margin="0,0,0,4">
-                            <Button x:Name="BtnNavHopDong" Click="BtnNavHopDong_Click"
-                                    Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Left" Padding="12,10" Foreground="White" FontWeight="SemiBold" Cursor="Hand">
-                                <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon Kind="FileDocumentEditOutline" Width="18" Height="18" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Hợp đồng" Margin="12,0,0,0" FontSize="13"/>
-                                </StackPanel>
-                            </Button>
                         </Border>
 
-                        <!-- Báo cáo -->
-                        <Button Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Left" Padding="12,10" Foreground="#A2B7AD" Cursor="Hand" Margin="0,0,0,4">
+                        <Button Command="{Binding DangXuatCommand}"
+                                CommandParameter="{Binding ElementName=MainWin}"
+                                Background="#24473B" BorderThickness="0"
+                                HorizontalContentAlignment="Left" Padding="12,10" Foreground="#FCA5A5" Cursor="Hand">
+                            <Button.Resources>
+                                <Style TargetType="Border"><Setter Property="CornerRadius" Value="10"/></Style>
+                            </Button.Resources>
                             <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon Kind="ChartBar" Width="18" Height="18" VerticalAlignment="Center"/>
-                                <TextBlock Text="Báo cáo" Margin="12,0,0,0" FontSize="13"/>
-                            </StackPanel>
-                        </Button>
-
-                        <!-- Thanh toán -->
-                        <Button Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Left" Padding="12,10" Foreground="#A2B7AD" Cursor="Hand">
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon Kind="CreditCardOutline" Width="18" Height="18" VerticalAlignment="Center"/>
-                                <TextBlock Text="Thanh toán" Margin="12,0,0,0" FontSize="13"/>
+                                <materialDesign:PackIcon Kind="Logout" Width="18" Height="18" VerticalAlignment="Center"/>
+                                <TextBlock Text="Đăng xuất" Margin="12,0,0,0" FontSize="13" FontWeight="SemiBold"/>
                             </StackPanel>
                         </Button>
                     </StackPanel>
+
+                    <!-- 3. MIDDLE: DANH MỤC MENU PHÂN LUỒNG THEO VAI TRÒ -->
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <!-- ==================== CỤM VẬN HÀNH (NHÂN VIÊN) ==================== -->
+                            <StackPanel Visibility="{Binding IsStaffView, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="VẬN HÀNH TẠI QUẦY" FontSize="10" FontWeight="SemiBold" Foreground="#658176" Margin="12,0,0,12"/>
+
+                                <Button Command="{Binding NavRentalCommand}">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource SidebarNavButtonStyle}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ActiveMenu}" Value="Rental">
+                                                    <Setter Property="Tag" Value="Active"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="FileDocumentEditOutline" Width="18" Height="18" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Hợp đồng tại quầy" Margin="12,0,0,0" FontSize="13"/>
+                                    </StackPanel>
+                                </Button>
+
+                                <Button Command="{Binding NavOrderApprovalCommand}">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource SidebarNavButtonStyle}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ActiveMenu}" Value="OrderApproval">
+                                                    <Setter Property="Tag" Value="Active"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="ClipboardCheckOutline" Width="18" Height="18" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Duyệt đơn online" Margin="12,0,0,0" FontSize="13"/>
+                                    </StackPanel>
+                                </Button>
+
+                                <Button Command="{Binding NavHandoverCommand}">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource SidebarNavButtonStyle}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ActiveMenu}" Value="Handover">
+                                                    <Setter Property="Tag" Value="Active"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="CarKey" Width="18" Height="18" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Giao / Nhận xe" Margin="12,0,0,0" FontSize="13"/>
+                                    </StackPanel>
+                                </Button>
+
+                                <Button Command="{Binding NavVehicleCommand}">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource SidebarNavButtonStyle}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ActiveMenu}" Value="Vehicle">
+                                                    <Setter Property="Tag" Value="Active"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="CarMultiple" Width="18" Height="18" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Phương tiện" Margin="12,0,0,0" FontSize="13"/>
+                                    </StackPanel>
+                                </Button>
+
+                                <Button Command="{Binding NavCustomerManageCommand}">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource SidebarNavButtonStyle}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ActiveMenu}" Value="CustomerManage">
+                                                    <Setter Property="Tag" Value="Active"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="AccountGroupOutline" Width="18" Height="18" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Khách hàng" Margin="12,0,0,0" FontSize="13"/>
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+
+                            <!-- ==================== CỤM TỔNG QUAN (ADMIN) ==================== -->
+                            <StackPanel Visibility="{Binding IsAdminView, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="QUẢN TRỊ HỆ THỐNG" FontSize="10" FontWeight="SemiBold" Foreground="#658176" Margin="12,0,0,12"/>
+
+                                <Button Command="{Binding NavDashboardCommand}">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource SidebarNavButtonStyle}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ActiveMenu}" Value="Dashboard">
+                                                    <Setter Property="Tag" Value="Active"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="ViewDashboardOutline" Width="18" Height="18" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Tổng quan KPI" Margin="12,0,0,0" FontSize="13"/>
+                                    </StackPanel>
+                                </Button>
+
+                                <Button Command="{Binding NavAdminMonitorCommand}">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource SidebarNavButtonStyle}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ActiveMenu}" Value="AdminMonitor">
+                                                    <Setter Property="Tag" Value="Active"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="FileChartOutline" Width="18" Height="18" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Hợp đồng &amp; Hóa đơn" Margin="12,0,0,0" FontSize="13"/>
+                                    </StackPanel>
+                                </Button>
+
+                                <Button Command="{Binding NavAuditLogCommand}">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource SidebarNavButtonStyle}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ActiveMenu}" Value="AuditLog">
+                                                    <Setter Property="Tag" Value="Active"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="History" Width="18" Height="18" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Nhật ký hệ thống" Margin="12,0,0,0" FontSize="13"/>
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
                 </DockPanel>
             </Border>
 
             <!-- ================= CỘT BÊN PHẢI (NỘI DUNG MÀN HÌNH) ================= -->
             <Grid Grid.Column="1" Background="#F8FAFC">
-                <!-- Nơi nhúng màn hình con (RentalView) -->
-                <ContentControl x:Name="MainContentArea" Margin="0"/>
+                <ContentControl Content="{Binding CurrentViewModel}" Margin="0"/>
 
                 <!-- Thanh Header mỏng trên cùng: Cho phép nắm chuột kéo cửa sổ + 3 nút Điều khiển -->
                 <Border Height="36" VerticalAlignment="Top" Background="Transparent" MouseDown="Window_MouseDown">
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,4,12,0">
-                        <!-- Nút Thu nhỏ (-) -->
                         <Button Width="32" Height="28" Background="Transparent" BorderThickness="0" Cursor="Hand" Click="BtnMinimize_Click">
                             <materialDesign:PackIcon Kind="Minus" Foreground="#64748B" Width="16" Height="16"/>
                         </Button>
 
-                        <!-- Nút Phóng to / Thu lại (□) -->
                         <Button Width="32" Height="28" Background="Transparent" BorderThickness="0" Cursor="Hand" Click="BtnMaximize_Click">
                             <materialDesign:PackIcon Kind="CropSquare" Foreground="#64748B" Width="16" Height="16"/>
                         </Button>
 
-                        <!-- Nút Đóng (✕) -->
                         <Button Width="32" Height="28" Background="Transparent" BorderThickness="0" Cursor="Hand" Click="BtnClose_Click">
                             <materialDesign:PackIcon Kind="Close" Foreground="#64748B" Width="16" Height="16"/>
                         </Button>

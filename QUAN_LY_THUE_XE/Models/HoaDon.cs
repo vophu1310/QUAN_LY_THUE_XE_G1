@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -11,16 +11,21 @@ namespace QUAN_LY_THUE_XE.Models
 
         public int MaDon { get; set; }
         [ForeignKey(nameof(MaDon))]
-        public virtual DonThue DonThue { get; set; }
+        public virtual DonThue DonThue { get; set; } = null!;
 
-        public DateTime NgayLap { get; set; } = DateTime.Now;
-        public decimal TienThue { get; set; }
+        public DateTime NgayThanhToan { get; set; } = DateTime.Now;
+
+        public decimal TienThueThucTe { get; set; }
+
         public decimal TongPhuPhi { get; set; }
-        public decimal TienCocDaTru { get; set; } // Tiền cọc đã cấn trừ
-        public decimal SoTienThanhToan { get; set; } // = TienThue + TongPhuPhi - TienCocDaTru
 
-        public string PhuongThucThanhToan { get; set; } // "Tiền mặt", "Chuyển khoản"
-        public string TrangThai { get; set; } // "Đã thanh toán", "Chưa thanh toán"
-        public string GhiChu { get; set; }
+        public decimal TienCocGiuChoDaTru { get; set; }
+
+        public decimal SoTienThanhToanCuoi { get; set; }
+
+        public decimal TienCocNhanXeHoanLai { get; set; }
+
+        [MaxLength(50)]
+        public string PhuongThucThanhToan { get; set; } = "ChuyenKhoan";
     }
 }
