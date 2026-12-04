@@ -3,7 +3,6 @@ using QUAN_LY_THUE_XE.Helpers;
 using QUAN_LY_THUE_XE.Models;
 using QUAN_LY_THUE_XE.Services;
 using System.Collections.ObjectModel;
-using System.Windows;
 using System.Windows.Input;
 
 namespace QUAN_LY_THUE_XE.ViewModels
@@ -96,7 +95,6 @@ namespace QUAN_LY_THUE_XE.ViewModels
                     OnPropertyChanged(nameof(TrangHienTai));
                     CapNhatTongSoTrang();
                     HienThiTrang();
-                    OnPropertyChanged(nameof(ThongTinTrang));
                     CommandManager.InvalidateRequerySuggested();
                 }
             }
@@ -126,7 +124,6 @@ namespace QUAN_LY_THUE_XE.ViewModels
                 if (SetProperty(ref _trangHienTai, value))
                 {
                     HienThiTrang();
-                    OnPropertyChanged(nameof(ThongTinTrang));
                 }
             }
         }
@@ -138,27 +135,12 @@ namespace QUAN_LY_THUE_XE.ViewModels
             set => SetProperty(ref _tongSoTrang, value);
         }
 
-        // Chuỗi hiển thị "Showing 1–10 of 93 entries".
-        public string ThongTinTrang
-        {
-            get
-            {
-                int total = LayDanhSachTheoBoLoc().Count;
-                int start = (_trangHienTai - 1) * SoKhachMoiTrang + 1;
-                int end = Math.Min(_trangHienTai * SoKhachMoiTrang, total);
-                if (total == 0) return "Không có dữ liệu";
-                return $"Hiển thị {start}–{end} / {total} khách hàng";
-            }
-        }
-
         // ============================================================
         // COMMANDS — bind vào nút XAML qua {Binding ...Command}
         // ============================================================
 
-        public ICommand LoadCommand { get; }
         public ICommand AddCommand { get; }
         public ICommand EditCommand { get; }
-        public ICommand DeleteCommand { get; }
         public ICommand PreviousPageCommand { get; }
         public ICommand NextPageCommand { get; }
 
@@ -168,10 +150,8 @@ namespace QUAN_LY_THUE_XE.ViewModels
 
         public CustomerViewModel()
         {
-            LoadCommand = new RelayCommand(_ => LoadCustomers());
             AddCommand = new RelayCommand(_ => MoDialogThemKhach());
             EditCommand = new RelayCommand(_ => MoDialogSuaKhach(), _ => SelectedCustomer is not null);
-            DeleteCommand = new RelayCommand(_ => XoaKhachHang(), _ => SelectedCustomer != null);
             PreviousPageCommand = new RelayCommand(_ => TrangHienTai--, _ => TrangHienTai > 1);
             NextPageCommand = new RelayCommand(_ => TrangHienTai++, _ => TrangHienTai < TongSoTrang);
 
@@ -205,7 +185,6 @@ namespace QUAN_LY_THUE_XE.ViewModels
                 OnPropertyChanged(nameof(TrangHienTai));
                 CapNhatTongSoTrang();
                 HienThiTrang();
-                OnPropertyChanged(nameof(ThongTinTrang));
 
                 StatusMessage = $"Đã tải {_tatCaKhachHang.Count} khách hàng từ SQL Server.";
             }
@@ -352,7 +331,6 @@ namespace QUAN_LY_THUE_XE.ViewModels
                         OnPropertyChanged(nameof(TrangHienTai));
                         CapNhatTongSoTrang();
                         HienThiTrang();
-                        OnPropertyChanged(nameof(ThongTinTrang));
                         SelectedCustomer = customerAfterUpdate;
                     }
 
@@ -365,42 +343,6 @@ namespace QUAN_LY_THUE_XE.ViewModels
             }
         }
 
-        /// <summary>
-        /// Xóa khách hàng đang được chọn trên DataGrid.
-        /// </summary>
-        private void XoaKhachHang()
-        {
-            // Không gửi lệnh SQL nếu chưa có khách được chọn hoặc người dùng hủy xác nhận.
-            if (SelectedCustomer is null) return;
-
-            var result = MessageBox.Show(
-                $"Bạn có chắc muốn xóa khách hàng {SelectedCustomer.HoTen} (KH{SelectedCustomer.MaKH:D3})?",
-                "Xác nhận xóa",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Warning);
-
-            if (result != MessageBoxResult.Yes) return;
-
-            try
-            {
-                int rows = _service.XoaKhachHang(SelectedCustomer.MaKH);
-                if (rows > 0)
-                {
-                    StatusMessage = $"Đã xóa khách hàng {SelectedCustomer.HoTen}.";
-                    SelectedCustomer = null;
-                    LoadCustomers();
-                }
-                else
-                {
-                    StatusMessage = "Khách hàng không còn tồn tại trong cơ sở dữ liệu.";
-                    LoadCustomers();
-                }
-            }
-            catch (SqlException ex)
-            {
-                StatusMessage = $"Lỗi xóa khách hàng: {ex.Message}";
-            }
-        }
     }
 }
 
