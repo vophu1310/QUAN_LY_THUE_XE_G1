@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Windows;
 using QUAN_LY_THUE_XE.Models;
+using QUAN_LY_THUE_XE.Services;
 
 namespace QUAN_LY_THUE_XE.Views
 {
@@ -18,7 +19,10 @@ namespace QUAN_LY_THUE_XE.Views
             InitializeComponent();
             KhachHangMoi = khachHangMoi;
 
-            tbMaKH.Text = khachHangMoi.MaKH > 0 ? $"KH{khachHangMoi.MaKH:D3}" : "(Tự động tạo)";
+            int maKhHienThi = khachHangMoi.MaKH > 0
+                ? khachHangMoi.MaKH
+                : new CustomerService().LayMaKhachHangTiepTheo();
+            tbMaKH.Text = $"KH{maKhHienThi:D3}";
             dpHanGPLX.SelectedDate = khachHangMoi.HanGPLX > DateTime.MinValue
                 ? khachHangMoi.HanGPLX
                 : DateTime.Today.AddYears(5);
@@ -50,10 +54,11 @@ namespace QUAN_LY_THUE_XE.Views
         {
             if (string.IsNullOrWhiteSpace(tbHoTen.Text)
                 || string.IsNullOrWhiteSpace(tbSoDienThoai.Text)
-                || string.IsNullOrWhiteSpace(tbCCCD.Text))
+                || string.IsNullOrWhiteSpace(tbCCCD.Text)
+                || string.IsNullOrWhiteSpace(tbGPLX.Text))
             {
                 MessageBox.Show(
-                    "Vui lòng nhập đầy đủ Họ tên, Số điện thoại và CCCD.",
+                    "Vui lòng nhập đầy đủ Họ tên, Số điện thoại, CCCD và Số GPLX.",
                     "Thiếu thông tin bắt buộc",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
@@ -82,10 +87,21 @@ namespace QUAN_LY_THUE_XE.Views
                 return;
             }
 
+            string gplx = tbGPLX.Text.Trim();
+            if (gplx.Length != 12 || !gplx.All(char.IsDigit))
+            {
+                MessageBox.Show(
+                    "Số GPLX phải gồm đúng 12 chữ số.",
+                    "Số GPLX không hợp lệ",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
+
             KhachHangMoi.HoTen = tbHoTen.Text.Trim();
             KhachHangMoi.SoDienThoai = sdt;
             KhachHangMoi.CCCD = cccd;
-            KhachHangMoi.GPLX = tbGPLX.Text.Trim();
+            KhachHangMoi.GPLX = gplx;
             KhachHangMoi.HanGPLX = dpHanGPLX.SelectedDate ?? DateTime.Today.AddYears(5);
             KhachHangMoi.DiaChi = tbDiaChi.Text.Trim();
             KhachHangMoi.GhiChu = tbGhiChu.Text.Trim();

@@ -13,6 +13,20 @@ namespace QUAN_LY_THUE_XE.Services
     /// </summary>
     public class CustomerService
     {
+        public int LayMaKhachHangTiepTheo()
+        {
+            try
+            {
+                using var context = new AppDbContext();
+                int maxId = context.KhachHangs.Any() ? context.KhachHangs.Max(k => k.MaKH) : 0;
+                return maxId + 1;
+            }
+            catch (Exception ex)
+            {
+                LogService.GhiLoi(ex, "CustomerService.LayMaKhachHangTiepTheo");
+                return 1;
+            }
+        }
         public List<KhachHang> LayTatCaKhachHang()
         {
             try
@@ -54,9 +68,11 @@ namespace QUAN_LY_THUE_XE.Services
             }
         }
 
+
         public bool ThemKhachHang(KhachHang kh, out string thongBao)
         {
             thongBao = string.Empty;
+            
             try
             {
                 using var context = new AppDbContext();
@@ -92,6 +108,7 @@ namespace QUAN_LY_THUE_XE.Services
         public bool CapNhatKhachHang(KhachHang kh, out string thongBao)
         {
             thongBao = string.Empty;
+
             try
             {
                 using var context = new AppDbContext();

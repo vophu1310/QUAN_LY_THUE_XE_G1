@@ -96,7 +96,7 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0">
-                        <TextBlock Text="Số GPLX" Style="{StaticResource DialogLabelStyle}"/>
+                        <TextBlock Text="Số GPLX *" Style="{StaticResource DialogLabelStyle}"/>
                         <TextBox x:Name="tbGPLX" Style="{StaticResource DialogInputStyle}"/>
                     </StackPanel>
                     <StackPanel Grid.Column="2">

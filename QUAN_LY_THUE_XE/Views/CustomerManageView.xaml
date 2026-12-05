@@ -3,22 +3,511 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              FontFamily="Segoe UI">
-    <Grid Background="#F8FAFC" Margin="28,36,28,24">
-        <Border Background="White" CornerRadius="16" BorderBrush="#E2E8F0" BorderThickness="1" Padding="36"
-                VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="720">
-            <StackPanel HorizontalAlignment="Center">
-                <Border Width="64" Height="64" CornerRadius="32" Background="#DCFCE7" HorizontalAlignment="Center" Margin="0,0,0,18">
-                    <materialDesign:PackIcon Kind="AccountGroupOutline" Width="32" Height="32" Foreground="#166534"
-                                             HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    <Grid Background="#F4F7F5" Margin="28,22,28,20">
+        <Grid.RowDefinitions>
+            
+            <RowDefinition Height="Auto" />
+            <!-- Row 0: Tiêu đề + 3 thẻ thống kê -->
+            <RowDefinition Height="Auto"/>
+            <!-- Row 1: Thanh tìm kiếm + lọc + số lượng + nút thêm -->
+            <RowDefinition Height="*"/>
+            <!-- Row 2: Card trắng chứa DataGrid + Phân trang -->
+            <RowDefinition Height="Auto"/>
+            <!-- Row 3: Status bar -->
+        </Grid.RowDefinitions>
+
+        <!-- ============================================================ -->
+        <!-- ROW 0: TIÊU ĐỀ + BADGE TỔNG SỐ KHÁCH HÀNG                  -->
+        <!-- ============================================================ -->
+        <Grid Grid.Row="0" Margin="20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Grid.Column="0"
+                       Text="Quản lý khách hàng"
+                       FontSize="23"
+                       FontWeight="Bold"
+                       Foreground="#152C23"
+                       VerticalAlignment="Center"/>
+
+            <Border Grid.Column="1"
+                    Background="White"
+                    BorderBrush="#E6ECE8"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="14,9"
+                    Margin="8,0,0,0"
+                    MinWidth="82">
+                <StackPanel>
+                    <TextBlock Text="{Binding TongSoKhachHang, FallbackValue=0}"
+                               Foreground="#152C23"
+                               FontSize="17"
+                               FontWeight="Bold"/>
+                    <TextBlock Text="Khách hàng"
+                               Foreground="#74837B"
+                               FontSize="10"
+                               Margin="0,1,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="2"
+                    Background="#E8F3ED"
+                    BorderBrush="#D9EBE1"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="14,9"
+                    Margin="8,0,0,0"
+                    MinWidth="82">
+                <StackPanel>
+                    <TextBlock Text="{Binding SoKhachAnToan, FallbackValue=0}"
+                               Foreground="#1E6A4E"
+                               FontSize="17"
+                               FontWeight="Bold"/>
+                    <TextBlock Text="An toàn"
+                               Foreground="#527866"
+                               FontSize="10"
+                               Margin="0,1,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="3"
+                    Background="#FDF2E6"
+                    BorderBrush="#F6E2CC"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="14,9"
+                    Margin="8,0,0,0"
+                    MinWidth="82">
+                <StackPanel>
+                    <TextBlock Text="{Binding SoKhachCanhBao, FallbackValue=0}"
+                               Foreground="#C16A22"
+                               FontSize="17"
+                               FontWeight="Bold"/>
+                    <TextBlock Text="Cảnh báo"
+                               Foreground="#A1724A"
+                               FontSize="10"
+                               Margin="0,1,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="4"
+                    Background="#FEE2E2"
+                    BorderBrush="#EF4444"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="14,9"
+                    Margin="8,0,0,0"
+                    MinWidth="82">
+                <StackPanel>
+                    <TextBlock Text="{Binding SoKhachBlacklist, FallbackValue=0}"
+                       Foreground="#7F1D1D"
+                       FontSize="17"
+                       FontWeight="Bold"/>
+                    <TextBlock Text="Blacklist"
+                       Foreground="#7F1D1D"
+                       FontSize="10"
+                       Margin="0,1,0,0"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- ============================================================ -->
+        <!-- ROW 1: THANH TÌM KIẾM + BỘ LỌC + ĐẾM + NÚT THÊM KHÁCH HÀNG + NÚT XÓA KHÁCH HÀNG  -->
+        <!-- ============================================================ -->
+        <Grid Grid.Row="1" Margin="0,0,0,18">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="260"/>
+                <ColumnDefinition Width="118"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Ô tìm kiếm -->
+            <Border Grid.Column="0"
+                    Background="White"
+                    BorderBrush="#E2E8E4"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Height="36"
+                    Margin="10,0,12,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <materialDesign:PackIcon Grid.Column="0"
+                                             Kind="Magnify"
+                                             Width="16"
+                                             Height="16"
+                                             Foreground="#8A9890"
+                                             VerticalAlignment="Center"
+                                             Margin="11,0,6,0"/>
+
+                    <TextBox x:Name="SearchTextBox"
+                             Grid.Column="1"
+                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             FontSize="12"
+                             Foreground="#20362D"
+                             VerticalContentAlignment="Center"
+                             Padding="0,0,10,0"/>
+
+                    <TextBlock Grid.Column="1"
+                               Text="Tìm bằng SĐT hoặc CCCD"
+                               Foreground="#8A9890"
+                               FontSize="11.5"
+                               VerticalAlignment="Center"
+                               IsHitTestVisible="False">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Text.Length, ElementName=SearchTextBox}" Value="0">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+            </Border>
+
+            <!-- Bộ lọc trạng thái -->
+            <ComboBox Grid.Column="1"
+                      SelectedIndex="{Binding StatusFilterIndex, Mode=TwoWay}"
+                      Height="36"
+                      Margin="0,0,12,0"
+                      Padding="12,0"
+                      FontSize="11.5"
+                      Foreground="#42554B"
+                      Background="White"
+                      BorderBrush="#E2E8E4"
+                      BorderThickness="1"
+                      VerticalContentAlignment="Center">
+                <ComboBox.Resources>
+                    <Style TargetType="Border">
+                        <Setter Property="CornerRadius" Value="8"/>
+                    </Style>
+                </ComboBox.Resources>
+                <ComboBoxItem Content="Trạng thái"/>
+                <ComboBoxItem Content="An toàn"/>
+                <ComboBoxItem Content="Cảnh báo"/>
+            </ComboBox>
+
+            <!-- Số lượng khách hàng -->
+            <TextBlock Grid.Column="2"
+                       Text="{Binding TongSoKhachHang, StringFormat='{}{0} khách hàng', FallbackValue='0 khách hàng'}"
+                       Foreground="#87958D"
+                       FontSize="11"
+                       VerticalAlignment="Center"/>
+
+            <!-- Nút Thêm khách hàng -->
+            <Button Grid.Column="3"
+                    Command="{Binding AddCommand}"
+                    Height="36"
+                    Padding="16,0"
+                    Cursor="Hand"
+                    Background="#1D5C45"
+                    Foreground="White"
+                    BorderThickness="0">
+                <Button.Resources>
+                    <Style TargetType="Border">
+                        <Setter Property="CornerRadius" Value="8"/>
+                    </Style>
+                </Button.Resources>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="+" FontSize="15" FontWeight="SemiBold" Margin="0,-1,7,0"/>
+                    <TextBlock Text="Thêm khách hàng" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+
+            <!-- Nút Xóa khách hàng -->
+            <Button Grid.Column="4"
+                    Command="{Binding DeleteCommand}"
+                    Margin="8,0,10,0"
+                    Height="36"
+                    Padding="16,0"
+                    Cursor="Hand"
+                    Background="#880808"
+                    Foreground="White"
+                    BorderThickness="0">
+                <Button.Resources>
+                    <Style TargetType="Border">
+                        <Setter Property="CornerRadius" Value="8"/>
+                    </Style>
+                </Button.Resources>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="-" FontSize="15" FontWeight="SemiBold" Margin="0,-1,7,0"/>
+                    <TextBlock Text="Xóa khách hàng" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <!-- ============================================================ -->
+        <!-- ROW 2: CARD TRẮNG CHỨA DATAGRID + PHÂN TRANG                 -->
+        <!-- ============================================================ -->
+        <Border Grid.Row="2"
+                Background="White"
+                BorderBrush="#E6ECE8"
+                BorderThickness="1"
+                CornerRadius="12"
+                ClipToBounds="True">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <DataGrid Grid.Row="0"
+                          ItemsSource="{Binding DanhSachKhachHang}"
+                          SelectedItem="{Binding SelectedCustomer}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          SelectionMode="Single"
+                          CanUserAddRows="False"
+                          HeadersVisibility="Column"
+                          CanUserReorderColumns="False"
+                          GridLinesVisibility="Horizontal"
+                          HorizontalGridLinesBrush="#F1F4F2"
+                          BorderThickness="0"
+                          Background="White"
+                          RowHeight="50"
+                          ColumnHeaderHeight="42"
+                          FontSize="12"
+                          VerticalContentAlignment="Center">
+
+                    <DataGrid.Resources>
+                        <Style x:Key="CustomerCellTextStyle" TargetType="TextBlock">
+                            <Setter Property="VerticalAlignment" Value="Center"/>
+                            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                            <Setter Property="Foreground" Value="#5C6B63"/>
+                        </Style>
+                    </DataGrid.Resources>
+
+                    <!-- Style header cột -->
+                    <DataGrid.ColumnHeaderStyle>
+                        <Style TargetType="DataGridColumnHeader">
+                            <Setter Property="Background" Value="#F8FAF9"/>
+                            <Setter Property="Foreground" Value="#5A6B62"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                            <Setter Property="FontSize" Value="11.5"/>
+                            <Setter Property="Padding" Value="16,0"/>
+                            <Setter Property="VerticalContentAlignment" Value="Center"/>
+                            <Setter Property="BorderBrush" Value="#EEF2EF"/>
+                            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                        </Style>
+                    </DataGrid.ColumnHeaderStyle>
+
+                    <!-- Style dòng dữ liệu -->
+                    <DataGrid.RowStyle>
+                        <Style TargetType="DataGridRow">
+                            <Setter Property="Background" Value="White"/>
+                            <Setter Property="Foreground" Value="#34483E"/>
+                            <Style.Triggers>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter Property="Background" Value="#F3F8F5"/>
+                                    <Setter Property="Foreground" Value="#152C23"/>
+                                </Trigger>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Background" Value="#F9FBFA"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DataGrid.RowStyle>
+
+                    <!-- Style cell -->
+                    <DataGrid.CellStyle>
+                        <Style TargetType="DataGridCell">
+                            <Setter Property="Padding" Value="16,0"/>
+                            <Setter Property="BorderThickness" Value="0"/>
+                            <Setter Property="VerticalAlignment" Value="Stretch"/>
+                            <Setter Property="VerticalContentAlignment" Value="Center"/>
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                            <Style.Triggers>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter Property="Background" Value="Transparent"/>
+                                    <Setter Property="Foreground" Value="#152C23"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DataGrid.CellStyle>
+
+                    <DataGrid.Columns>
+                        <!-- Cột 1: Họ và tên -->
+                        <DataGridTemplateColumn Header="Họ và tên" Width="1.7*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        
+                                        <TextBlock Text="{Binding HoTen}"
+                                                   FontWeight="Medium"
+                                                   Margin="10,0,0,0"
+                                                   Foreground="#1E2F27"
+                                                   VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <!-- Cột 2: SĐT -->
+                        <DataGridTextColumn Header="SĐT" Width="1.1*"
+                                            Binding="{Binding SoDienThoai}"
+                                            ElementStyle="{StaticResource CustomerCellTextStyle}"/>
+
+                        <!-- Cột 3: CCCD -->
+                        <DataGridTextColumn Header="CCCD" Width="1.15*"
+                                            Binding="{Binding CCCD}"
+                                            ElementStyle="{StaticResource CustomerCellTextStyle}"/>
+
+                        <!-- Cột 4: Số GPLX (thay cho Hạn mức trong ảnh thiết kế) -->
+                        <DataGridTextColumn Header="Số GPLX" Width="1.1*"
+                                            Binding="{Binding GPLX}"
+                                            ElementStyle="{StaticResource CustomerCellTextStyle}"/>
+
+                        <!-- Cột 5: Trạng thái -->
+                        <DataGridTemplateColumn Header="Trạng thái" Width="*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border x:Name="StatusPill"
+                                            Background="#E6F4EC"
+                                            CornerRadius="11"
+                                            Padding="10,4"
+                                            HorizontalAlignment="Left"
+                                            VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Ellipse x:Name="StatusDot"
+                                                     Width="5"
+                                                     Height="5"
+                                                     Fill="#247A53"
+                                                     VerticalAlignment="Center"
+                                                     Margin="0,0,6,0"/>
+                                            <TextBlock x:Name="StatusLabel"
+                                                       Text="An toàn"
+                                                       Foreground="#247A53"
+                                                       FontSize="10.5"
+                                                       FontWeight="SemiBold"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding IsBlacklisted}" Value="True">
+                                            <Setter TargetName="StatusPill" Property="Background" Value="#FCE8E8"/>
+                                            <Setter TargetName="StatusDot" Property="Fill" Value="#C94A4A"/>
+                                            <Setter TargetName="StatusLabel" Property="Text" Value="Blacklist"/>
+                                            <Setter TargetName="StatusLabel" Property="Foreground" Value="#B94040"/>
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <!-- Cột 6: Hành động -->
+                        <DataGridTemplateColumn Header="Hành động" Width="95">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <Button Command="{Binding DataContext.EditCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                ToolTip="Chỉnh sửa khách hàng"
+                                                Background="Transparent"
+                                                BorderThickness="0"
+                                                Cursor="Hand"
+                                                Padding="6,4">
+                                            <materialDesign:PackIcon Kind="PencilOutline"
+                                                                     Width="16"
+                                                                     Height="16"
+                                                                     Foreground="#607067"/>
+                                        </Button>
+                                        <Button Command="{Binding DataContext.HistoryCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                ToolTip="Lịch sử khách hàng"
+                                                Background="Transparent"
+                                                BorderThickness="0"
+                                                Cursor="Hand"
+                                                Padding="6,4"
+                                                Margin="4,0,0,0">
+                                            <materialDesign:PackIcon Kind="History"
+                                                                     Width="17"
+                                                                     Height="17"
+                                                                     Foreground="#607067"/>
+                                        </Button>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <!-- Phân trang nằm cuối card trắng giống thiết kế -->
+                <Border Grid.Row="1"
+                        BorderBrush="#F1F4F2"
+                        BorderThickness="0,1,0,0"
+                        Padding="16,12">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="‹  Trước"
+                                Command="{Binding PreviousPageCommand}"
+                                Padding="12,6"
+                                Margin="0,0,8,0"
+                                FontSize="11"
+                                Cursor="Hand"
+                                Background="White"
+                                Foreground="#5A6B62"
+                                BorderBrush="#E2E8E4"
+                                BorderThickness="1">
+                            <Button.Resources>
+                                <Style TargetType="Border">
+                                    <Setter Property="CornerRadius" Value="6"/>
+                                </Style>
+                            </Button.Resources>
+                        </Button>
+
+                        <Border Background="#152E24"
+                                CornerRadius="6"
+                                MinWidth="30"
+                                Height="30"
+                                Margin="0,0,8,0">
+                            <TextBlock Text="{Binding TrangHienTai, FallbackValue=1}"
+                                       Foreground="White"
+                                       FontSize="11.5"
+                                       FontWeight="Bold"
+                                       VerticalAlignment="Center"
+                                       HorizontalAlignment="Center"/>
+                        </Border>
+
+                        <Button Content="Sau  ›"
+                                Command="{Binding NextPageCommand}"
+                                Padding="12,6"
+                                FontSize="11"
+                                Cursor="Hand"
+                                Background="White"
+                                Foreground="#5A6B62"
+                                BorderBrush="#E2E8E4"
+                                BorderThickness="1">
+                            <Button.Resources>
+                                <Style TargetType="Border">
+                                    <Setter Property="CornerRadius" Value="6"/>
+                                </Style>
+                            </Button.Resources>
+                        </Button>
+                    </StackPanel>
                 </Border>
-                <TextBlock Text="{Binding TieuDe}" FontSize="22" FontWeight="Bold" Foreground="#0F172A" HorizontalAlignment="Center"/>
-                <TextBlock Text="{Binding MoTa}" FontSize="13.5" Foreground="#475569" TextWrapping="Wrap"
-                           TextAlignment="Center" Margin="0,10,0,20" LineHeight="20"/>
-                <Border Background="#F0FDF4" BorderBrush="#BBF7D0" BorderThickness="1" CornerRadius="10" Padding="18,12" HorizontalAlignment="Center">
-                    <TextBlock Text="{Binding DanhSachKhachHang.Count, StringFormat='Số khách hàng hiện có trong CSDL: {0} khách (kết nối qua CustomerService)'}"
-                               Foreground="#166534" FontWeight="SemiBold" FontSize="13"/>
-                </Border>
-            </StackPanel>
+            </Grid>
         </Border>
+
+        <!-- ============================================================ -->
+        <!-- ROW 3: THANH TRẠNG THÁI                                      -->
+        <!-- ============================================================ -->
+        <TextBlock Grid.Row="3"
+                   Text="{Binding StatusMessage}"
+                   Foreground="#64748B"
+                   FontSize="11.5"
+                   Margin="0,8,0,0"
+                   TextWrapping="Wrap"/>
     </Grid>
 </UserControl>
