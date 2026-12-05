@@ -398,6 +398,12 @@
                                         </StackPanel>
                                     </Border>
                                     <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding IsWarning}" Value="True">
+                                            <Setter TargetName="StatusPill" Property="Background" Value="#FDF2E6"/>
+                                            <Setter TargetName="StatusDot" Property="Fill" Value="#C16A22"/>
+                                            <Setter TargetName="StatusLabel" Property="Text" Value="Cảnh báo"/>
+                                            <Setter TargetName="StatusLabel" Property="Foreground" Value="#B45E1A"/>
+                                        </DataTrigger>
                                         <DataTrigger Binding="{Binding IsBlacklisted}" Value="True">
                                             <Setter TargetName="StatusPill" Property="Background" Value="#FCE8E8"/>
                                             <Setter TargetName="StatusDot" Property="Fill" Value="#C94A4A"/>
