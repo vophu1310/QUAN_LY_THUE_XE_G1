@@ -33,14 +33,30 @@ namespace QUAN_LY_THUE_XE.ViewModels
         public string DiaChi => Model.DiaChi;
         public string GhiChu => Model.GhiChu;
 
+        private string TrimmedNote => (Model.GhiChu ?? string.Empty).TrimStart();
+
+        private bool HasExplicitSafeTag =>
+            TrimmedNote.StartsWith("[An toàn]", StringComparison.OrdinalIgnoreCase);
+
+        private bool HasExplicitWarningTag =>
+            TrimmedNote.StartsWith("[Cảnh báo]", StringComparison.OrdinalIgnoreCase);
+
+        private bool HasExplicitBlacklistTag =>
+            TrimmedNote.StartsWith("[Blacklist]", StringComparison.OrdinalIgnoreCase);
+
         public bool IsBlacklisted =>
-            !string.IsNullOrWhiteSpace(Model.GhiChu) &&
-            (Model.GhiChu.Contains("blacklist", StringComparison.OrdinalIgnoreCase) ||
-             Model.GhiChu.Contains("cấm", StringComparison.OrdinalIgnoreCase));
+            !HasExplicitSafeTag &&
+            !HasExplicitWarningTag &&
+            (HasExplicitBlacklistTag ||
+             (!string.IsNullOrWhiteSpace(Model.GhiChu) &&
+              (Model.GhiChu.Contains("blacklist", StringComparison.OrdinalIgnoreCase) ||
+               Model.GhiChu.Contains("cấm", StringComparison.OrdinalIgnoreCase))));
 
         public bool IsWarning =>
+            !HasExplicitSafeTag &&
             !IsBlacklisted &&
-            (Model.HanGPLX.Date < DateTime.Today ||
+            (HasExplicitWarningTag ||
+             Model.HanGPLX.Date < DateTime.Today ||
              (!string.IsNullOrWhiteSpace(Model.GhiChu) &&
               (Model.GhiChu.Contains("cảnh báo", StringComparison.OrdinalIgnoreCase) ||
                Model.GhiChu.Contains("nợ xấu", StringComparison.OrdinalIgnoreCase) ||

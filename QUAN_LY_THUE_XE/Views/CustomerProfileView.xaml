@@ -395,7 +395,7 @@
 
                         <!-- Hàng 4: Địa chỉ -->
                         <StackPanel Margin="0,0,0,20">
-                            <TextBlock Text="Địa chỉ liên hệ" Style="{StaticResource ProfileLabelStyle}"/>
+                            <TextBlock Text="Địa chỉ" Style="{StaticResource ProfileLabelStyle}"/>
                             <TextBox Text="{Binding DiaChi, UpdateSourceTrigger=PropertyChanged}"
                                      MaxLength="250"
                                      IsReadOnly="{Binding IsReadOnly}"

@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Windows;
+using QUAN_LY_THUE_XE.Helpers;
 using QUAN_LY_THUE_XE.Models;
 using QUAN_LY_THUE_XE.Services;
 
@@ -12,12 +13,16 @@ namespace QUAN_LY_THUE_XE.Views
     /// </summary>
     public partial class AddCustomerDialog : Window
     {
+        private static readonly string[] StatusTags = { "[An toàn]", "[Cảnh báo]", "[Blacklist]" };
+        private readonly bool _isEditMode;
+
         public KhachHang KhachHangMoi { get; private set; }
 
         public AddCustomerDialog(KhachHang khachHangMoi, bool isEditMode = false)
         {
             InitializeComponent();
             KhachHangMoi = khachHangMoi;
+            _isEditMode = isEditMode;
 
             int maKhHienThi = khachHangMoi.MaKH > 0
                 ? khachHangMoi.MaKH
@@ -39,7 +44,13 @@ namespace QUAN_LY_THUE_XE.Views
                 tbCCCD.Text = khachHangMoi.CCCD;
                 tbGPLX.Text = khachHangMoi.GPLX;
                 tbDiaChi.Text = khachHangMoi.DiaChi;
-                tbGhiChu.Text = khachHangMoi.GhiChu;
+                tbGhiChu.Text = StripStatusTag(khachHangMoi.GhiChu);
+
+                if (!UserSession.IsKhachHang)
+                {
+                    pnlTrangThai.Visibility = Visibility.Visible;
+                    cbTrangThai.SelectedIndex = DetectStatusIndex(khachHangMoi);
+                }
             }
             else
             {
@@ -104,10 +115,76 @@ namespace QUAN_LY_THUE_XE.Views
             KhachHangMoi.GPLX = gplx;
             KhachHangMoi.HanGPLX = dpHanGPLX.SelectedDate ?? DateTime.Today.AddYears(5);
             KhachHangMoi.DiaChi = tbDiaChi.Text.Trim();
-            KhachHangMoi.GhiChu = tbGhiChu.Text.Trim();
+
+            string ghiChu = StripStatusTag(tbGhiChu.Text);
+            if (_isEditMode && pnlTrangThai.Visibility == Visibility.Visible)
+            {
+                ghiChu = ApplyStatusTag(ghiChu, cbTrangThai.SelectedIndex, KhachHangMoi.HanGPLX);
+            }
+            KhachHangMoi.GhiChu = ghiChu;
 
             DialogResult = true;
             Close();
+        }
+
+        private static string StripStatusTag(string? ghiChu)
+        {
+            string text = (ghiChu ?? string.Empty).Trim();
+            foreach (var tag in StatusTags)
+            {
+                if (text.StartsWith(tag, StringComparison.OrdinalIgnoreCase))
+                {
+                    return text.Substring(tag.Length).Trim();
+                }
+            }
+            return text;
+        }
+
+        private static int DetectStatusIndex(KhachHang kh)
+        {
+            string note = (kh.GhiChu ?? string.Empty).Trim();
+            if (note.StartsWith("[An toàn]", StringComparison.OrdinalIgnoreCase))
+                return 0;
+            if (note.StartsWith("[Cảnh báo]", StringComparison.OrdinalIgnoreCase))
+                return 1;
+            if (note.StartsWith("[Blacklist]", StringComparison.OrdinalIgnoreCase))
+                return 2;
+
+            if (note.Contains("blacklist", StringComparison.OrdinalIgnoreCase) ||
+                note.Contains("cấm", StringComparison.OrdinalIgnoreCase))
+                return 2;
+
+            if (kh.HanGPLX.Date < DateTime.Today ||
+                note.Contains("cảnh báo", StringComparison.OrdinalIgnoreCase) ||
+                note.Contains("nợ xấu", StringComparison.OrdinalIgnoreCase) ||
+                note.Contains("vi phạm", StringComparison.OrdinalIgnoreCase))
+                return 1;
+
+            return 0;
+        }
+
+        private static string ApplyStatusTag(string ghiChu, int statusIndex, DateTime hanGPLX)
+        {
+            switch (statusIndex)
+            {
+                case 2:
+                    return string.IsNullOrEmpty(ghiChu) ? "[Blacklist]" : $"[Blacklist] {ghiChu}";
+                case 1:
+                    return string.IsNullOrEmpty(ghiChu) ? "[Cảnh báo]" : $"[Cảnh báo] {ghiChu}";
+                default:
+                    bool hasStatusKeyword =
+                        hanGPLX.Date < DateTime.Today ||
+                        ghiChu.Contains("blacklist", StringComparison.OrdinalIgnoreCase) ||
+                        ghiChu.Contains("cấm", StringComparison.OrdinalIgnoreCase) ||
+                        ghiChu.Contains("cảnh báo", StringComparison.OrdinalIgnoreCase) ||
+                        ghiChu.Contains("nợ xấu", StringComparison.OrdinalIgnoreCase) ||
+                        ghiChu.Contains("vi phạm", StringComparison.OrdinalIgnoreCase);
+
+                    if (!hasStatusKeyword)
+                        return ghiChu;
+
+                    return string.IsNullOrEmpty(ghiChu) ? "[An toàn]" : $"[An toàn] {ghiChu}";
+            }
         }
 
         private void BtnHuy_Click(object sender, RoutedEventArgs e)
