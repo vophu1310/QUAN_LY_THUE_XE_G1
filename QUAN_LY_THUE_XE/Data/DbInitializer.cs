@@ -57,7 +57,7 @@ namespace QUAN_LY_THUE_XE.Data
                         new KhachHang
                         {
                             MaTK = tkKhach1?.MaTK,
-                            HoTen = "Nguyễn Minh Anh",
+                            HoTen = "Võ Nguyễn Thế Phú",
                             CCCD = "079201001234",
                             SoDienThoai = "0901234567",
                             GPLX = "790123456789",
