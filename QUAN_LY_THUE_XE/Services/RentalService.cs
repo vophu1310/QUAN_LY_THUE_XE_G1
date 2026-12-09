@@ -171,8 +171,9 @@ namespace QUAN_LY_THUE_XE.Services
 
         /// <summary>
         /// Kiểm tra 1 chiếc xe có khả dụng trong khoảng [ngayNhan, ngayTra] hay không (cộng 24h Buffer Day trước/sau mỗi đơn).
+        /// Tham số boQuaMaDon dùng khi duyệt 1 đơn đang tồn tại để không tự báo trùng với chính nó.
         /// </summary>
-        public async Task<bool> KiemTraXeKhaDungAsync(int maXe, DateTime ngayNhan, DateTime ngayTra)
+        public async Task<bool> KiemTraXeKhaDungAsync(int maXe, DateTime ngayNhan, DateTime ngayTra, int? boQuaMaDon = null)
         {
             if (ngayTra <= ngayNhan)
                 return false;
@@ -197,6 +198,7 @@ namespace QUAN_LY_THUE_XE.Services
                 bool coDonTrungLich = await _context.DonThues
                     .AsNoTracking()
                     .AnyAsync(d => d.MaXe == maXe
+                                && (!boQuaMaDon.HasValue || d.MaDon != boQuaMaDon.Value)
                                 && TrangThaiDonActive.Contains(d.TrangThai)
                                 && d.NgayBatDau < mocSau
                                 && d.NgayKetThuc > mocTruoc);

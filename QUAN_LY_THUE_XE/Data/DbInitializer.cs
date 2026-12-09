@@ -74,7 +74,7 @@ namespace QUAN_LY_THUE_XE.Data
                             GPLX = "790987654321",
                             HanGPLX = DateTime.Today.AddYears(4),
                             DiaChi = "Quận 1, TP. Hồ Chí Minh",
-                            GhiChu = "Khách hàng thân thiết tại quầy"
+                            GhiChu = "[CANH_BAO] Từng trả xe trễ 4 giờ ở lần thuê trước, cần nhắc kỹ lịch trả."
                         },
                         new KhachHang
                         {
@@ -85,9 +85,26 @@ namespace QUAN_LY_THUE_XE.Data
                             GPLX = "480112233445",
                             HanGPLX = DateTime.Today.AddYears(5),
                             DiaChi = "Quận Bình Thạnh, TP. Hồ Chí Minh",
-                            GhiChu = "Khách thuê dài hạn cuối tuần"
+                            GhiChu = "[BLACKLIST] Gây hư hỏng xe và chậm bồi thường ở hợp đồng trước."
                         }
                     );
+                    context.SaveChanges();
+                }
+                else
+                {
+                    // Đảm bảo trên DB đã tạo sẵn vẫn có đủ nhãn [CANH_BAO] và [BLACKLIST] để test màn hình Duyệt đơn
+                    var khCanhBao = context.KhachHangs.FirstOrDefault(k => k.CCCD == "079198005678");
+                    if (khCanhBao != null && !khCanhBao.GhiChu.Contains("[CANH_BAO]", StringComparison.OrdinalIgnoreCase))
+                    {
+                        khCanhBao.GhiChu = "[CANH_BAO] Từng trả xe trễ 4 giờ ở lần thuê trước, cần nhắc kỹ lịch trả.";
+                    }
+
+                    var khBlacklist = context.KhachHangs.FirstOrDefault(k => k.CCCD == "048300009999");
+                    if (khBlacklist != null && !khBlacklist.GhiChu.Contains("[BLACKLIST]", StringComparison.OrdinalIgnoreCase))
+                    {
+                        khBlacklist.GhiChu = "[BLACKLIST] Gây hư hỏng xe và chậm bồi thường ở hợp đồng trước.";
+                    }
+
                     context.SaveChanges();
                 }
 
@@ -187,6 +204,131 @@ namespace QUAN_LY_THUE_XE.Data
                         }
                     );
                     context.SaveChanges();
+                }
+
+                // 4. Seed 3 đơn mẫu ở trạng thái ChoDuyet (còn hạn giữ chỗ 30p) + đơn lịch sử cũ để test màn hình Duyệt đơn
+                if (!context.DonThues.Any(d => d.TrangThai == "ChoDuyet"))
+                {
+                    var khBinhThuong = context.KhachHangs.FirstOrDefault(k => k.CCCD == "079201001234");
+                    var khCanhBao = context.KhachHangs.FirstOrDefault(k => k.CCCD == "079198005678");
+                    var khBlacklist = context.KhachHangs.FirstOrDefault(k => k.CCCD == "048300009999");
+
+                    var xe1 = context.Xes.FirstOrDefault(x => x.BienSo == "51H-999.88");
+                    var xe2 = context.Xes.FirstOrDefault(x => x.BienSo == "51F-123.45");
+                    var xe3 = context.Xes.FirstOrDefault(x => x.BienSo == "30A-667.67");
+
+                    if (khBinhThuong != null && khCanhBao != null && khBlacklist != null
+                        && xe1 != null && xe2 != null && xe3 != null)
+                    {
+                        DateTime now = DateTime.Now;
+
+                        // Đơn lịch sử cũ của 3 khách (chỉ thêm khi bảng DonThues đang trống) để test bảng Lịch sử bên phải
+                        if (!context.DonThues.Any())
+                        {
+                            context.DonThues.AddRange(
+                                new DonThue
+                                {
+                                    MaKH = khBinhThuong.MaKH,
+                                    MaXe = xe1.MaXe,
+                                    NgayBatDau = DateTime.Today.AddDays(-25).AddHours(8),
+                                    NgayKetThuc = DateTime.Today.AddDays(-23).AddHours(8),
+                                    TuyenDuongDuKien = "TP.HCM - Vũng Tàu",
+                                    QuangDuongDuKienKm = 240,
+                                    TienThueDuKien = 2640000m,
+                                    TienVAT = 240000m,
+                                    TienCocGiuCho = 792000m,
+                                    TienCocNhanXe = 15000000m,
+                                    TrangThai = "HoanThanh",
+                                    NgayTao = now.AddDays(-26)
+                                },
+                                new DonThue
+                                {
+                                    MaKH = khCanhBao.MaKH,
+                                    MaXe = xe2.MaXe,
+                                    NgayBatDau = DateTime.Today.AddDays(-18).AddHours(9),
+                                    NgayKetThuc = DateTime.Today.AddDays(-16).AddHours(9),
+                                    TuyenDuongDuKien = "TP.HCM - Phan Thiết",
+                                    QuangDuongDuKienKm = 420,
+                                    TienThueDuKien = 1650000m,
+                                    TienVAT = 150000m,
+                                    TienCocGiuCho = 495000m,
+                                    TienCocNhanXe = 15000000m,
+                                    TrangThai = "HoanThanh",
+                                    NgayTao = now.AddDays(-19)
+                                },
+                                new DonThue
+                                {
+                                    MaKH = khBlacklist.MaKH,
+                                    MaXe = xe3.MaXe,
+                                    NgayBatDau = DateTime.Today.AddDays(-14).AddHours(8),
+                                    NgayKetThuc = DateTime.Today.AddDays(-12).AddHours(8),
+                                    TuyenDuongDuKien = "TP.HCM - Đà Lạt",
+                                    QuangDuongDuKienKm = 650,
+                                    TienThueDuKien = 2090000m,
+                                    TienVAT = 190000m,
+                                    TienCocGiuCho = 627000m,
+                                    TienCocNhanXe = 15000000m,
+                                    TrangThai = "DaHuy",
+                                    LyDoHuyHoacTuChoi = "Vi phạm quy định bàn giao và gây trầy xước xe.",
+                                    NgayTao = now.AddDays(-15)
+                                }
+                            );
+                        }
+
+                        // 3 đơn ChoDuyet còn hạn giữ chỗ (HanGiuCho = +30 phút) cho 3 nhóm khách
+                        context.DonThues.AddRange(
+                            new DonThue
+                            {
+                                MaKH = khBinhThuong.MaKH,
+                                MaXe = xe1.MaXe,
+                                NgayBatDau = DateTime.Today.AddDays(1).AddHours(8),
+                                NgayKetThuc = DateTime.Today.AddDays(3).AddHours(8),
+                                TuyenDuongDuKien = "TP.HCM - Hồ Tràm",
+                                QuangDuongDuKienKm = 260,
+                                TienThueDuKien = 2640000m,
+                                TienVAT = 240000m,
+                                TienCocGiuCho = 792000m,
+                                TienCocNhanXe = 15000000m,
+                                HanGiuCho = now.AddMinutes(30),
+                                TrangThai = "ChoDuyet",
+                                NgayTao = now.AddMinutes(-5)
+                            },
+                            new DonThue
+                            {
+                                MaKH = khCanhBao.MaKH,
+                                MaXe = xe2.MaXe,
+                                NgayBatDau = DateTime.Today.AddDays(2).AddHours(9),
+                                NgayKetThuc = DateTime.Today.AddDays(4).AddHours(9),
+                                TuyenDuongDuKien = "TP.HCM - Cần Thơ",
+                                QuangDuongDuKienKm = 360,
+                                TienThueDuKien = 1650000m,
+                                TienVAT = 150000m,
+                                TienCocGiuCho = 495000m,
+                                TienCocNhanXe = 15000000m,
+                                HanGiuCho = now.AddMinutes(30),
+                                TrangThai = "ChoDuyet",
+                                NgayTao = now.AddMinutes(-3)
+                            },
+                            new DonThue
+                            {
+                                MaKH = khBlacklist.MaKH,
+                                MaXe = xe3.MaXe,
+                                NgayBatDau = DateTime.Today.AddDays(3).AddHours(8),
+                                NgayKetThuc = DateTime.Today.AddDays(6).AddHours(8),
+                                TuyenDuongDuKien = "TP.HCM - Nha Trang",
+                                QuangDuongDuKienKm = 880,
+                                TienThueDuKien = 3135000m,
+                                TienVAT = 285000m,
+                                TienCocGiuCho = 940500m,
+                                TienCocNhanXe = 15000000m,
+                                HanGiuCho = now.AddMinutes(30),
+                                TrangThai = "ChoDuyet",
+                                NgayTao = now.AddMinutes(-1)
+                            }
+                        );
+
+                        context.SaveChanges();
+                    }
                 }
             }
             catch (Exception ex)
