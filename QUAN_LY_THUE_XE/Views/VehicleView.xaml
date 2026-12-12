@@ -8,14 +8,13 @@
              FontFamily="Segoe UI">
 
     <UserControl.Resources>
-        <views:SafeImageConverter x:Key="SafeImageConverter"/>
-        <views:BoolToVisibilityConverter x:Key="BoolToVis"/>
-        <views:CategoryMatchConverter x:Key="CategoryMatchConverter"/>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        <views:VehicleSegmentMatchConverter x:Key="VehicleSegmentMatchConverter"/>
 
-        <!-- Style chip lọc phân khúc chuẩn Figma (không cắt chữ, tự xuống dòng nếu hẹp) -->
+        <!-- Style chip lọc phân khúc (Tất cả / Sedan / SUV / MPV) -->
         <Style x:Key="FilterChipButtonStyle" TargetType="Button">
             <Setter Property="Height" Value="34"/>
-            <Setter Property="Padding" Value="13,0"/>
+            <Setter Property="Padding" Value="14,0"/>
             <Setter Property="Margin" Value="0,0,7,0"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="FontWeight" Value="Medium"/>
@@ -51,8 +50,8 @@
             </Setter>
         </Style>
 
-        <!-- Style ComboBox bo góc trắng đồng bộ Figma -->
-        <Style x:Key="FigmaComboBoxStyle" TargetType="ComboBox">
+        <!-- Style ComboBox bo góc trắng đồng bộ -->
+        <Style x:Key="CleanComboBoxStyle" TargetType="ComboBox">
             <Setter Property="Height" Value="32"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="Foreground" Value="#34483E"/>
@@ -94,8 +93,7 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="ComboBox">
                         <Grid>
-                            <ToggleButton x:Name="ToggleButton"
-                                          Focusable="False"
+                            <ToggleButton Focusable="False"
                                           IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
                                           ClickMode="Press">
                                 <ToggleButton.Template>
@@ -129,16 +127,14 @@
                                 </ToggleButton.Template>
                             </ToggleButton>
 
-                            <ContentPresenter x:Name="ContentSite"
-                                              IsHitTestVisible="False"
+                            <ContentPresenter IsHitTestVisible="False"
                                               Content="{TemplateBinding SelectionBoxItem}"
                                               ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
                                               Margin="11,0,28,0"
                                               VerticalAlignment="Center"
                                               HorizontalAlignment="Left"/>
 
-                            <Popup x:Name="Popup"
-                                   Placement="Bottom"
+                            <Popup Placement="Bottom"
                                    VerticalOffset="4"
                                    IsOpen="{TemplateBinding IsDropDownOpen}"
                                    AllowsTransparency="True"
@@ -166,19 +162,19 @@
             </Setter>
         </Style>
 
-        <!-- Style nút bo góc dùng lại cho các thao tác trên thẻ xe -->
+        <!-- Style nút thao tác trên thẻ xe -->
         <Style x:Key="CardPrimaryBtnStyle" TargetType="Button">
             <Setter Property="Background" Value="#EEF4F1"/>
             <Setter Property="Foreground" Value="#1E604A"/>
             <Setter Property="FontSize" Value="11.5"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Height" Value="31"/>
+            <Setter Property="Height" Value="30"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="7" Padding="10,0">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="7" Padding="8,0">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -198,7 +194,7 @@
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="FontSize" Value="11.5"/>
             <Setter Property="FontWeight" Value="Medium"/>
-            <Setter Property="Height" Value="31"/>
+            <Setter Property="Height" Value="30"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -208,7 +204,7 @@
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 CornerRadius="7"
-                                Padding="10,0">
+                                Padding="8,0">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -223,8 +219,8 @@
         </Style>
 
         <Style x:Key="CardIconBtnStyle" TargetType="Button">
-            <Setter Property="Width" Value="31"/>
-            <Setter Property="Height" Value="31"/>
+            <Setter Property="Width" Value="29"/>
+            <Setter Property="Height" Value="30"/>
             <Setter Property="Background" Value="#F8FAF9"/>
             <Setter Property="Foreground" Value="#52645A"/>
             <Setter Property="BorderBrush" Value="#E2E8E5"/>
@@ -251,101 +247,133 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <Style x:Key="CardDangerIconBtnStyle" TargetType="Button">
+            <Setter Property="Width" Value="29"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Background" Value="#FEF2F2"/>
+            <Setter Property="Foreground" Value="#B91C1C"/>
+            <Setter Property="BorderBrush" Value="#FECACA"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="7">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#FEE2E2"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#F87171"/>
+                                <Setter Property="Foreground" Value="#991B1B"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </UserControl.Resources>
 
-    <!-- Chừa lề trên 34px để không đè vào cụm nút Thu nhỏ / Phóng to / Đóng của MainWindow -->
-    <Grid Background="#F3F6F4">
-        <Grid Margin="26,34,26,18">
+    <Grid Background="#F8FAFC">
+        <Grid Margin="26,34,26,16">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
-                <!-- Row 0: Tiêu đề + 3 thẻ thống kê Figma -->
+                <!-- Row 0: Header + 4 KPI pills -->
                 <RowDefinition Height="Auto"/>
-                <!-- Row 1: Tìm kiếm + Chip phân khúc + Nút Thêm xe -->
+                <!-- Row 1: Search + Segment Chips + Add Button -->
                 <RowDefinition Height="Auto"/>
-                <!-- Row 2: Bộ lọc trạng thái + Làm mới + Phân trang -->
+                <!-- Row 2: Status Filter + Date Range Filter + Actions -->
+                <RowDefinition Height="Auto"/>
+                <!-- Row 3: Count + Pagination -->
                 <RowDefinition Height="*"/>
-                <!-- Row 3: Lưới thẻ xe (Card View) -->
+                <!-- Row 4: Vehicle Cards Grid -->
                 <RowDefinition Height="Auto"/>
-                <!-- Row 4: Thanh trạng thái -->
+                <!-- Row 5: Status bar -->
             </Grid.RowDefinitions>
 
-            <!-- ============================================================ -->
-            <!-- ROW 0: TIÊU ĐỀ & 3 THẺ THỐNG KÊ TỔNG QUAN (CHUẨN FIGMA)      -->
-            <!-- ============================================================ -->
-            <Grid Grid.Row="0" Margin="0,0,0,18">
+            <!-- ==================== ROW 0: HEADER + KPI ==================== -->
+            <Grid Grid.Row="0" Margin="0,0,0,14">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                    <TextBlock Text="Danh sách xe" FontSize="24" FontWeight="Bold" Foreground="#132E24"/>
-                    <TextBlock Text="Quản lý đội xe, giá thuê, trạng thái vận hành và bảo dưỡng"
-                               FontSize="12" Foreground="#7A8B82" Margin="0,3,0,0"/>
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="42" Height="42" CornerRadius="10" Background="#DCFCE7" Margin="0,0,12,0">
+                        <materialDesign:PackIcon Kind="CarMultiple" Width="22" Height="22"
+                                                 Foreground="#166534" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding TieuDe}" FontSize="22" FontWeight="Bold" Foreground="#0F172A"/>
+                        <TextBlock Text="{Binding MoTa}" FontSize="12" Foreground="#64748B" Margin="0,2,0,0"/>
+                    </StackPanel>
                 </StackPanel>
 
-                <!-- Thẻ 1: Xe tổng cộng -->
-                <Border Grid.Column="1" Background="White" BorderBrush="#E5EBE7" BorderThickness="1"
-                        CornerRadius="10" Padding="15,9" Margin="0,0,10,0" MinWidth="104">
+                <Border Grid.Column="1" Background="White" BorderBrush="#E2E8F0" BorderThickness="1"
+                        CornerRadius="10" Padding="14,8" Margin="0,0,8,0" MinWidth="88">
                     <StackPanel>
-                        <TextBlock Text="{Binding TongSoXe}" Foreground="#132E24" FontSize="19" FontWeight="Bold"/>
-                        <TextBlock Text="Xe tổng cộng" Foreground="#75837B" FontSize="10.5" Margin="0,1,0,0"/>
+                        <TextBlock Text="{Binding TongSoXe}" Foreground="#0F172A" FontSize="18" FontWeight="Bold"/>
+                        <TextBlock Text="Tổng đội xe" Foreground="#64748B" FontSize="10.5"/>
                     </StackPanel>
                 </Border>
 
-                <!-- Thẻ 2: Sẵn sàng -->
-                <Border Grid.Column="2" Background="#EAF3EE" BorderBrush="#D6E8DE" BorderThickness="1"
-                        CornerRadius="10" Padding="15,9" Margin="0,0,10,0" MinWidth="92">
+                <Border Grid.Column="2" Background="#EAF3EE" BorderBrush="#D1E7DC" BorderThickness="1"
+                        CornerRadius="10" Padding="14,8" Margin="0,0,8,0" MinWidth="82">
                     <StackPanel>
-                        <TextBlock Text="{Binding SoXeSanSang, StringFormat='{}{0:D2}'}"
-                                   Foreground="#1E604A" FontSize="19" FontWeight="Bold"/>
-                        <TextBlock Text="Sẵn sàng" Foreground="#4C7362" FontSize="10.5" Margin="0,1,0,0"/>
+                        <TextBlock Text="{Binding SoXeSanSang, StringFormat='{}{0:D2}'}" Foreground="#1E604A" FontSize="18" FontWeight="Bold"/>
+                        <TextBlock Text="Sẵn sàng" Foreground="#3E6E5B" FontSize="10.5"/>
                     </StackPanel>
                 </Border>
 
-                <!-- Thẻ 3: Đang thuê -->
                 <Border Grid.Column="3" Background="#FBF1E3" BorderBrush="#F2DFC4" BorderThickness="1"
-                        CornerRadius="10" Padding="15,9" MinWidth="92">
+                        CornerRadius="10" Padding="14,8" Margin="0,0,8,0" MinWidth="82">
                     <StackPanel>
-                        <TextBlock Text="{Binding SoXeDangThue, StringFormat='{}{0:D2}'}"
-                                   Foreground="#AD7027" FontSize="19" FontWeight="Bold"/>
-                        <TextBlock Text="Đang thuê" Foreground="#9A713F" FontSize="10.5" Margin="0,1,0,0"/>
+                        <TextBlock Text="{Binding SoXeDangThue, StringFormat='{}{0:D2}'}" Foreground="#AD7027" FontSize="18" FontWeight="Bold"/>
+                        <TextBlock Text="Đang thuê" Foreground="#9A713F" FontSize="10.5"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="4" Background="#FEF2F2" BorderBrush="#FECACA" BorderThickness="1"
+                        CornerRadius="10" Padding="14,8" MinWidth="78">
+                    <StackPanel>
+                        <TextBlock Text="{Binding SoXeBaoTri, StringFormat='{}{0:D2}'}" Foreground="#B91C1C" FontSize="18" FontWeight="Bold"/>
+                        <TextBlock Text="Bảo trì" Foreground="#991B1B" FontSize="10.5"/>
                     </StackPanel>
                 </Border>
             </Grid>
 
-            <!-- ============================================================ -->
-            <!-- ROW 1: THANH TÌM KIẾM + CHIP PHÂN KHÚC (WRAP) + NÚT THÊM XE  -->
-            <!-- ============================================================ -->
-            <Grid Grid.Row="1" Margin="0,0,0,12">
+            <!-- ==================== ROW 1: SEARCH + PHÂN KHÚC + THÊM XE ==================== -->
+            <Grid Grid.Row="1" Margin="0,0,0,10">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="225"/>
+                    <ColumnDefinition Width="260"/>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- Ô tìm kiếm theo tên xe hoặc biển số -->
-                <Border Grid.Column="0" Background="White" BorderBrush="#E1E7E3" BorderThickness="1"
-                        CornerRadius="9" Height="36" Margin="0,0,12,0" VerticalAlignment="Top">
+                <Border Grid.Column="0" Background="White" BorderBrush="#DCE3DF" BorderThickness="1"
+                        CornerRadius="9" Height="36" Margin="0,0,12,0">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="34"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-
                         <materialDesign:PackIcon Grid.Column="0" Kind="Magnify" Width="16" Height="16"
                                                  Foreground="#8A9991" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-
                         <TextBox Grid.Column="1"
                                  Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                                  BorderThickness="0" Background="Transparent"
                                  VerticalContentAlignment="Center" FontSize="12.5"
-                                 Foreground="#1E293B" Padding="0,0,10,0"/>
-
-                        <TextBlock Grid.Column="1" Text="Tìm bằng biển số, tên xe..."
-                                   Foreground="#94A39B" FontSize="12"
+                                 Foreground="#0F172A" Padding="0,0,10,0"/>
+                        <TextBlock Grid.Column="1" Text="Tìm biển số, tên xe, hãng, động cơ..."
+                                   Foreground="#94A3B8" FontSize="12"
                                    VerticalAlignment="Center" IsHitTestVisible="False">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock">
@@ -361,39 +389,31 @@
                     </Grid>
                 </Border>
 
-                <!-- Nhóm chip phân khúc dùng WrapPanel: hiển thị đầy đủ, tự xuống dòng khi hẹp, không bao giờ đè chữ -->
-                <WrapPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,1,8,0">
-                    <Button Content="Tất cả" Style="{StaticResource FilterChipButtonStyle}" Margin="0,0,7,4"
-                            Command="{Binding SelectCategoryCommand}" CommandParameter="Tất cả"
-                            Tag="{Binding SelectedCategory, Converter={StaticResource CategoryMatchConverter}, ConverterParameter='Tất cả'}"/>
-                    <Button Content="4 chỗ" Style="{StaticResource FilterChipButtonStyle}" Margin="0,0,7,4"
-                            Command="{Binding SelectCategoryCommand}" CommandParameter="4 chỗ"
-                            Tag="{Binding SelectedCategory, Converter={StaticResource CategoryMatchConverter}, ConverterParameter='4 chỗ'}"/>
-                    <Button Content="5 chỗ" Style="{StaticResource FilterChipButtonStyle}" Margin="0,0,7,4"
-                            Command="{Binding SelectCategoryCommand}" CommandParameter="5 chỗ"
-                            Tag="{Binding SelectedCategory, Converter={StaticResource CategoryMatchConverter}, ConverterParameter='5 chỗ'}"/>
-                    <Button Content="7 chỗ" Style="{StaticResource FilterChipButtonStyle}" Margin="0,0,7,4"
-                            Command="{Binding SelectCategoryCommand}" CommandParameter="7 chỗ"
-                            Tag="{Binding SelectedCategory, Converter={StaticResource CategoryMatchConverter}, ConverterParameter='7 chỗ'}"/>
-                    <Button Content="SUV" Style="{StaticResource FilterChipButtonStyle}" Margin="0,0,7,4"
-                            Command="{Binding SelectCategoryCommand}" CommandParameter="SUV"
-                            Tag="{Binding SelectedCategory, Converter={StaticResource CategoryMatchConverter}, ConverterParameter='SUV'}"/>
-                    <Button Content="Xe điện" Style="{StaticResource FilterChipButtonStyle}" Margin="0,0,0,4"
-                            Command="{Binding SelectCategoryCommand}" CommandParameter="Xe điện"
-                            Tag="{Binding SelectedCategory, Converter={StaticResource CategoryMatchConverter}, ConverterParameter='Xe điện'}"/>
+                <!-- Chip lọc phân khúc chuẩn Model (Sedan / SUV / MPV) -->
+                <WrapPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="Tất cả" Style="{StaticResource FilterChipButtonStyle}"
+                            Command="{Binding SelectSegmentCommand}" CommandParameter="Tất cả"
+                            Tag="{Binding SelectedSegment, Converter={StaticResource VehicleSegmentMatchConverter}, ConverterParameter='Tất cả'}"/>
+                    <Button Content="Sedan" Style="{StaticResource FilterChipButtonStyle}"
+                            Command="{Binding SelectSegmentCommand}" CommandParameter="Sedan"
+                            Tag="{Binding SelectedSegment, Converter={StaticResource VehicleSegmentMatchConverter}, ConverterParameter='Sedan'}"/>
+                    <Button Content="SUV" Style="{StaticResource FilterChipButtonStyle}"
+                            Command="{Binding SelectSegmentCommand}" CommandParameter="SUV"
+                            Tag="{Binding SelectedSegment, Converter={StaticResource VehicleSegmentMatchConverter}, ConverterParameter='SUV'}"/>
+                    <Button Content="MPV" Style="{StaticResource FilterChipButtonStyle}"
+                            Command="{Binding SelectSegmentCommand}" CommandParameter="MPV"
+                            Tag="{Binding SelectedSegment, Converter={StaticResource VehicleSegmentMatchConverter}, ConverterParameter='MPV'}"/>
                 </WrapPanel>
 
-                <!-- Nút "+ Thêm xe" chuẩn Figma -->
                 <Button Grid.Column="2" Command="{Binding AddCommand}"
                         Height="36" Padding="16,0" Background="#1E604A" Foreground="White"
-                        FontSize="12.5" FontWeight="SemiBold" BorderThickness="0" Cursor="Hand"
-                        VerticalAlignment="Top">
+                        FontSize="12.5" FontWeight="SemiBold" BorderThickness="0" Cursor="Hand">
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
                             <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="9" Padding="{TemplateBinding Padding}">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                     <materialDesign:PackIcon Kind="Plus" Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                    <TextBlock Text="Thêm xe" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Thêm phương tiện" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Border>
                             <ControlTemplate.Triggers>
@@ -406,41 +426,79 @@
                 </Button>
             </Grid>
 
-            <!-- ============================================================ -->
-            <!-- ROW 2: LỌC TRẠNG THÁI + LÀM MỚI + THÔNG TIN & PHÂN TRANG     -->
-            <!-- ============================================================ -->
-            <Grid Grid.Row="2" Margin="0,0,0,14">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
+            <!-- ==================== ROW 2: LỌC TRẠNG THÁI + LỌC LỊCH RẢNH ==================== -->
+            <Border Grid.Row="2" Background="White" BorderBrush="#E2E8F0" BorderThickness="1"
+                    CornerRadius="10" Padding="13,9" Margin="0,0,0,10">
+                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0">
+                        <TextBlock Text="Trạng thái:" Foreground="#475569" FontSize="12" FontWeight="SemiBold"
+                                   VerticalAlignment="Center" Margin="0,0,7,0"/>
+                        <ComboBox SelectedIndex="{Binding StatusFilterIndex, Mode=TwoWay}"
+                                  Style="{StaticResource CleanComboBoxStyle}"
+                                  Width="156">
+                            <ComboBoxItem Content="Tất cả trạng thái"/>
+                            <ComboBoxItem Content="Sẵn sàng"/>
+                            <ComboBoxItem Content="Đang thuê"/>
+                            <ComboBoxItem Content="Bảo trì"/>
+                            <ComboBoxItem Content="Ngưng hoạt động"/>
+                        </ComboBox>
+                    </StackPanel>
 
-                <!-- Cụm lọc trạng thái + nút làm mới + số lượng hiển thị -->
-                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="Trạng thái:" Foreground="#6C7C74" FontSize="12" FontWeight="Medium"
-                               VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <Border Width="1" Height="22" Background="#E2E8F0" Margin="0,0,14,0" VerticalAlignment="Center"/>
 
-                    <ComboBox SelectedIndex="{Binding StatusFilterIndex, Mode=TwoWay}"
-                              Style="{StaticResource FigmaComboBoxStyle}"
-                              Width="156" Margin="0,0,8,0">
-                        <ComboBoxItem Content="Tất cả trạng thái"/>
-                        <ComboBoxItem Content="Sẵn sàng"/>
-                        <ComboBoxItem Content="Đang thuê"/>
-                        <ComboBoxItem Content="Đang bảo dưỡng"/>
-                        <ComboBoxItem Content="Ngưng hoạt động"/>
-                    </ComboBox>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
+                        <materialDesign:PackIcon Kind="CalendarRangeOutline" Width="16" Height="16"
+                                                 Foreground="#1E604A" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBlock Text="Kiểm tra xe rảnh từ:" Foreground="#475569" FontSize="12" FontWeight="SemiBold"
+                                   VerticalAlignment="Center" Margin="0,0,7,0"/>
+                        <Border Background="#F8FAFC" BorderBrush="#DCE3DF" BorderThickness="1" CornerRadius="7" Padding="6,1" Margin="0,0,7,0">
+                            <DatePicker SelectedDate="{Binding FilterTuNgay, Mode=TwoWay}"
+                                        Width="115" FontSize="12" Foreground="#0F172A"
+                                        BorderThickness="0" Background="Transparent" VerticalContentAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="đến:" Foreground="#475569" FontSize="12" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                        <Border Background="#F8FAFC" BorderBrush="#DCE3DF" BorderThickness="1" CornerRadius="7" Padding="6,1" Margin="0,0,6,0">
+                            <DatePicker SelectedDate="{Binding FilterDenNgay, Mode=TwoWay}"
+                                        Width="115" FontSize="12" Foreground="#0F172A"
+                                        BorderThickness="0" Background="Transparent" VerticalContentAlignment="Center"/>
+                        </Border>
 
-                    <Button Command="{Binding LoadCommand}"
-                            Width="32" Height="32" Margin="0,0,14,0"
+                        <Button Content="Xóa ngày" Command="{Binding ClearDateFilterCommand}"
+                                Visibility="{Binding CoLocNgay, Converter={StaticResource BoolToVis}}"
+                                Height="28" Padding="9,0" Margin="0,0,4,0"
+                                Background="#FEF2F2" Foreground="#B91C1C" BorderBrush="#FECACA" BorderThickness="1"
+                                FontSize="11" FontWeight="SemiBold" Cursor="Hand">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                            BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
+                                            CornerRadius="7" Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="#FEE2E2"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </StackPanel>
+
+                    <Button Command="{Binding LamMoiCommand}"
+                            Height="30" Padding="11,0" Margin="0,0,6,0"
                             Background="White" BorderBrush="#DCE3DF" BorderThickness="1"
-                            Foreground="#34483E" Cursor="Hand" ToolTip="Làm mới danh sách từ CSDL">
+                            Foreground="#334155" FontSize="11.5" Cursor="Hand"
+                            ToolTip="Tải lại danh sách xe và lịch rảnh mới nhất từ CSDL">
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
                                 <Border x:Name="Bd" Background="{TemplateBinding Background}"
-                                        BorderBrush="{TemplateBinding BorderBrush}"
-                                        BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8">
-                                    <materialDesign:PackIcon Kind="Refresh" Width="16" Height="16"
-                                                             HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
+                                        CornerRadius="8" Padding="{TemplateBinding Padding}">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <materialDesign:PackIcon Kind="Refresh" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                        <TextBlock Text="Làm mới" VerticalAlignment="Center"/>
+                                    </StackPanel>
                                 </Border>
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True">
@@ -452,13 +510,39 @@
                         </Button.Template>
                     </Button>
 
-                    <TextBlock Text="{Binding ThongTinTrang}"
-                               Foreground="#6C7C74" FontSize="12" VerticalAlignment="Center"/>
-                </StackPanel>
+                    <Button Content="Đặt lại bộ lọc" Command="{Binding ResetFilterCommand}"
+                            Visibility="{Binding CoBoLocDangBat, Converter={StaticResource BoolToVis}}"
+                            Height="30" Padding="10,0"
+                            Background="#EEF4F1" Foreground="#1E604A" BorderThickness="0"
+                            FontSize="11.5" FontWeight="SemiBold" Cursor="Hand">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Bd" Property="Background" Value="#DCEAE2"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </WrapPanel>
+            </Border>
 
-                <!-- Cụm chuyển trang -->
+            <!-- ==================== ROW 3: THÔNG TIN TRANG & PHÂN TRANG ==================== -->
+            <Grid Grid.Row="3" Margin="0,0,0,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0" Text="{Binding ThongTinTrang}"
+                           Foreground="#64748B" FontSize="12" VerticalAlignment="Center"/>
+
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Command="{Binding PreviousPageCommand}" Height="30" Padding="10,0" Margin="0,0,6,0"
+                    <Button Command="{Binding PreviousPageCommand}" Height="29" Padding="10,0" Margin="0,0,6,0"
                             Background="White" Foreground="#475569" BorderBrush="#DCE3DF" BorderThickness="1"
                             FontSize="11.5" Cursor="Hand">
                         <Button.Template>
@@ -483,15 +567,15 @@
                         </Button.Template>
                     </Button>
 
-                    <Border Background="#132E24" CornerRadius="7" MinWidth="30" Height="30" Padding="8,0" Margin="0,0,6,0">
+                    <Border Background="#132E24" CornerRadius="7" MinWidth="29" Height="29" Padding="8,0" Margin="0,0,6,0">
                         <TextBlock Text="{Binding TrangHienTai}" Foreground="White" FontSize="12" FontWeight="Bold"
                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
 
                     <TextBlock Text="{Binding TongSoTrang, StringFormat='/ {0}'}"
-                               Foreground="#6C7C74" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                               Foreground="#64748B" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0"/>
 
-                    <Button Command="{Binding NextPageCommand}" Height="30" Padding="10,0"
+                    <Button Command="{Binding NextPageCommand}" Height="29" Padding="10,0"
                             Background="White" Foreground="#475569" BorderBrush="#DCE3DF" BorderThickness="1"
                             FontSize="11.5" Cursor="Hand">
                         <Button.Template>
@@ -518,10 +602,8 @@
                 </StackPanel>
             </Grid>
 
-            <!-- ============================================================ -->
-            <!-- ROW 3: LƯỚI THẺ XE (CARD VIEW CHUẨN FIGMA)                   -->
-            <!-- ============================================================ -->
-            <Grid Grid.Row="3">
+            <!-- ==================== ROW 4: LƯỚI THẺ XE (CARD VIEW) ==================== -->
+            <Grid Grid.Row="4">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <ItemsControl ItemsSource="{Binding DanhSachXeHienThi}">
                         <ItemsControl.ItemsPanel>
@@ -533,10 +615,10 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Border x:Name="VehicleCard"
-                                        Width="246"
+                                        Width="254"
                                         Margin="0,0,14,14"
                                         Background="White"
-                                        BorderBrush="#E5EBE7"
+                                        BorderBrush="#E2E8F0"
                                         BorderThickness="1"
                                         CornerRadius="12"
                                         SnapsToDevicePixels="True">
@@ -546,28 +628,26 @@
 
                                     <Grid>
                                         <Grid.RowDefinitions>
-                                            <RowDefinition Height="142"/>
+                                            <RowDefinition Height="138"/>
                                             <RowDefinition Height="Auto"/>
                                         </Grid.RowDefinitions>
 
-                                        <!-- Khu vực ảnh phương tiện + Status Pill nổi góc trái -->
+                                        <!-- Ảnh xe + Badge trạng thái & Phân khúc -->
                                         <Border Grid.Row="0" Background="#EAEFEE" CornerRadius="11,11,0,0" ClipToBounds="True">
                                             <Grid>
-                                                <!-- Placeholder hiển thị khi chưa có ảnh hoặc ảnh lỗi -->
                                                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.55">
-                                                    <materialDesign:PackIcon Kind="CarOutline" Width="46" Height="46"
+                                                    <materialDesign:PackIcon Kind="CarOutline" Width="44" Height="44"
                                                                              Foreground="#7A8F85" HorizontalAlignment="Center"/>
                                                     <TextBlock Text="{Binding HangXe}" FontSize="11" Foreground="#7A8F85"
                                                                HorizontalAlignment="Center" Margin="0,2,0,0"/>
                                                 </StackPanel>
 
-                                                <!-- Ảnh thật (tải an toàn qua SafeImageConverter) -->
-                                                <Image Source="{Binding HinhAnh, Converter={StaticResource SafeImageConverter}}"
+                                                <Image views:VehicleImageLoader.Source="{Binding HinhAnh, Mode=OneWay}"
                                                        Stretch="UniformToFill"
                                                        HorizontalAlignment="Center"
                                                        VerticalAlignment="Center"/>
 
-                                                <!-- Badge trạng thái góc trên trái -->
+                                                <!-- Badge trạng thái góc trái -->
                                                 <Border x:Name="StatusBadge"
                                                         HorizontalAlignment="Left" VerticalAlignment="Top"
                                                         Margin="10,10,0,0" Padding="9,4" CornerRadius="11"
@@ -575,55 +655,90 @@
                                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                                         <Ellipse x:Name="StatusDot" Width="6" Height="6" Fill="#27664F"
                                                                  VerticalAlignment="Center" Margin="0,0,5,0"/>
-                                                        <TextBlock x:Name="StatusText" Text="{Binding TrangThai}"
+                                                        <TextBlock x:Name="StatusText" Text="{Binding TrangThaiHienThi}"
                                                                    Foreground="#1E604A" FontSize="10.5" FontWeight="SemiBold"/>
                                                     </StackPanel>
+                                                </Border>
+
+                                                <!-- Badge phân khúc góc phải -->
+                                                <Border HorizontalAlignment="Right" VerticalAlignment="Top"
+                                                        Margin="0,10,10,0" Padding="8,3" CornerRadius="9"
+                                                        Background="#CC132E24">
+                                                    <TextBlock Text="{Binding PhanKhuc}" Foreground="White"
+                                                               FontSize="10" FontWeight="SemiBold"/>
                                                 </Border>
                                             </Grid>
                                         </Border>
 
-                                        <!-- Nội dung thông số & nút thao tác -->
-                                        <StackPanel Grid.Row="1" Margin="13,11,13,13">
-                                            <!-- Dòng 1: Số chỗ / Năm SX + Hãng xe -->
+                                        <!-- Thông số xe + Mã lực HP + Lịch rảnh + Nút thao tác -->
+                                        <StackPanel Grid.Row="1" Margin="13,10,13,12">
+                                            <!-- Số chỗ / Năm SX + Hãng xe -->
                                             <Grid Margin="0,0,0,3">
-                                                <TextBlock Foreground="#788780" FontSize="11" HorizontalAlignment="Left">
-                                                    <Run Text="{Binding SoChoNgoi}"/>
-                                                    <Run Text=" chỗ / "/>
-                                                    <Run Text="{Binding NamSanXuat}"/>
-                                                </TextBlock>
-                                                <TextBlock Text="{Binding HangXe}" Foreground="#788780" FontSize="11"
-                                                           FontWeight="Medium" HorizontalAlignment="Right"/>
+                                                <TextBlock Text="{Binding ThongTinPhu, Mode=OneWay}" Foreground="#64748B" FontSize="11" HorizontalAlignment="Left"/>
+                                                <TextBlock Text="{Binding HangXe}" Foreground="#475569" FontSize="11"
+                                                           FontWeight="SemiBold" HorizontalAlignment="Right"/>
                                             </Grid>
 
-                                            <!-- Dòng 2: Tên xe -->
+                                            <!-- Tên xe -->
                                             <TextBlock Text="{Binding TenXe}"
-                                                       FontSize="14.5" FontWeight="Bold" Foreground="#132E24"
+                                                       FontSize="14.5" FontWeight="Bold" Foreground="#0F172A"
                                                        TextTrimming="CharacterEllipsis"
                                                        ToolTip="{Binding TenXe}"
-                                                       Margin="0,0,0,4"/>
+                                                       Margin="0,0,0,3"/>
 
-                                            <!-- Dòng 3: Biển số + ODO km -->
-                                            <Grid Margin="0,0,0,8">
-                                                <TextBlock Text="{Binding BienSo}" Foreground="#3B4E44" FontSize="11.5"
+                                            <!-- Biển số + ODO -->
+                                            <Grid Margin="0,0,0,7">
+                                                <TextBlock Text="{Binding BienSo}" Foreground="#334155" FontSize="11.5"
                                                            FontWeight="SemiBold" HorizontalAlignment="Left"/>
                                                 <TextBlock Text="{Binding SoKmHienTai, StringFormat='{}{0:N0} km'}"
-                                                           Foreground="#839189" FontSize="11" HorizontalAlignment="Right"/>
+                                                           Foreground="#94A3B8" FontSize="11" HorizontalAlignment="Right"/>
                                             </Grid>
 
-                                            <!-- Dòng 4: Giá thuê/ngày -->
-                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" Margin="0,0,0,10">
+                                            <!-- Thông số Mã lực HP & Giới hạn km/ngày -->
+                                            <Border x:Name="SpecBox" Background="#F1F5F9" BorderBrush="#E2E8F0" BorderThickness="1"
+                                                    CornerRadius="7" Padding="8,5" Margin="0,0,0,6">
+                                                <Grid>
+                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                                        <materialDesign:PackIcon x:Name="HpIcon" Kind="Speedometer" Width="13" Height="13"
+                                                                                 Foreground="#1E604A" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                                        <TextBlock x:Name="HpText" Text="{Binding MaLuc, StringFormat='{}{0} HP'}"
+                                                                   FontSize="11" FontWeight="Bold" Foreground="#132E24" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                    <TextBlock Text="{Binding GioiHanKmNgay, StringFormat='Tối đa {0:N0} km/ngày'}"
+                                                               FontSize="10.5" Foreground="#475569" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                                </Grid>
+                                            </Border>
+
+                                            <!-- Dải hiển thị lịch rảnh thực tế (+24h đệm) -->
+                                            <Border x:Name="ScheduleBar"
+                                                    Background="#F3F8F5" BorderBrush="#DCECE3" BorderThickness="1"
+                                                    CornerRadius="7" Padding="7,4" Margin="0,0,0,8"
+                                                    ToolTip="{Binding LichRanhText}">
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <materialDesign:PackIcon x:Name="ScheduleIcon" Kind="CalendarCheckOutline"
+                                                                             Width="13" Height="13" Foreground="#1E604A"
+                                                                             VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                                    <TextBlock x:Name="ScheduleText" Text="{Binding LichHienThiThe, Mode=OneWay}"
+                                                               FontSize="10.5" FontWeight="SemiBold" Foreground="#1E604A"
+                                                               TextTrimming="CharacterEllipsis"/>
+                                                </StackPanel>
+                                            </Border>
+
+                                            <!-- Giá thuê/ngày -->
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" Margin="0,0,0,9">
                                                 <TextBlock Text="{Binding GiaThueNgay, StringFormat='{}{0:N0} đ'}"
                                                            FontSize="15.5" FontWeight="Bold" Foreground="#132E24"/>
-                                                <TextBlock Text=" / ngày" FontSize="11" Foreground="#788780"
+                                                <TextBlock Text=" / ngày" FontSize="11" Foreground="#64748B"
                                                            VerticalAlignment="Bottom" Margin="2,0,0,2"/>
                                             </StackPanel>
 
-                                            <Border Height="1" Background="#EEF2F0" Margin="0,0,0,10"/>
+                                            <Border Height="1" Background="#F1F5F9" Margin="0,0,0,9"/>
 
-                                            <!-- Dòng 5: Nút Chi tiết | Sửa | Bảo dưỡng | Xóa mềm -->
+                                            <!-- Nút Chi tiết | Sửa | Bảo trì | Ngưng hoạt động | Xóa -->
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
                                                     <ColumnDefinition Width="Auto"/>
                                                     <ColumnDefinition Width="Auto"/>
                                                     <ColumnDefinition Width="Auto"/>
@@ -634,79 +749,86 @@
                                                         Command="{Binding DataContext.DetailCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                         CommandParameter="{Binding}"/>
 
-                                                <Button Grid.Column="1" Content="Sửa" Margin="6,0,0,0"
+                                                <Button Grid.Column="1" Content="Sửa" Margin="5,0,0,0"
                                                         Style="{StaticResource CardOutlineBtnStyle}"
                                                         Command="{Binding DataContext.EditCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                         CommandParameter="{Binding}"/>
 
-                                                <Button Grid.Column="2" Margin="6,0,0,0"
+                                                <Button Grid.Column="2" Margin="4,0,0,0"
                                                         Style="{StaticResource CardIconBtnStyle}"
-                                                        ToolTip="Chuyển đổi trạng thái Bảo dưỡng / Sẵn sàng"
+                                                        ToolTip="Bật / Tắt trạng thái Bảo trì"
                                                         Command="{Binding DataContext.ToggleMaintenanceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                         CommandParameter="{Binding}">
-                                                    <materialDesign:PackIcon Kind="WrenchOutline" Width="15" Height="15"/>
+                                                    <materialDesign:PackIcon Kind="WrenchOutline" Width="14" Height="14"/>
                                                 </Button>
 
-                                                <Button Grid.Column="3" Margin="5,0,0,0"
+                                                <Button Grid.Column="3" Margin="4,0,0,0"
                                                         Style="{StaticResource CardIconBtnStyle}"
-                                                        ToolTip="Ngưng hoạt động (Xóa mềm) / Khôi phục xe"
+                                                        ToolTip="Ngưng hoạt động (BR-01) / Khôi phục xe"
                                                         Command="{Binding DataContext.SoftDeleteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                         CommandParameter="{Binding}">
-                                                    <materialDesign:PackIcon x:Name="DeleteIcon" Kind="Power" Width="15" Height="15"/>
+                                                    <materialDesign:PackIcon x:Name="DeleteIcon" Kind="Power" Width="14" Height="14"/>
+                                                </Button>
+
+                                                <Button Grid.Column="4" Margin="4,0,0,0"
+                                                        Style="{StaticResource CardDangerIconBtnStyle}"
+                                                        ToolTip="Xóa vĩnh viễn (bị chặn theo BR-01 nếu xe đã có đơn thuê)"
+                                                        Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}">
+                                                    <materialDesign:PackIcon Kind="TrashCanOutline" Width="14" Height="14"/>
                                                 </Button>
                                             </Grid>
                                         </StackPanel>
                                     </Grid>
                                 </Border>
 
-                                <!-- Triggers đổi màu trạng thái & hiệu ứng hover cho từng thẻ xe -->
                                 <DataTemplate.Triggers>
                                     <Trigger SourceName="VehicleCard" Property="IsMouseOver" Value="True">
-                                        <Setter TargetName="VehicleCard" Property="BorderBrush" Value="#B9D3C7"/>
+                                        <Setter TargetName="VehicleCard" Property="BorderBrush" Value="#86EFAC"/>
                                     </Trigger>
 
-                                    <!-- Đang thuê / Đang cho thuê -->
-                                    <DataTrigger Binding="{Binding TrangThai}" Value="Đang thuê">
-                                        <Setter TargetName="StatusBadge" Property="Background" Value="#FDF4E7"/>
-                                        <Setter TargetName="StatusBadge" Property="BorderBrush" Value="#F3D9B5"/>
-                                        <Setter TargetName="StatusDot" Property="Fill" Value="#D97706"/>
-                                        <Setter TargetName="StatusText" Property="Foreground" Value="#AD7027"/>
+                                    <DataTrigger Binding="{Binding LaXeMaLucYeu}" Value="True">
+                                        <Setter TargetName="HpIcon" Property="Foreground" Value="#B45309"/>
+                                        <Setter TargetName="HpText" Property="Foreground" Value="#92400E"/>
                                     </DataTrigger>
-                                    <DataTrigger Binding="{Binding TrangThai}" Value="Đang cho thuê">
+
+                                    <DataTrigger Binding="{Binding CoLichBan}" Value="True">
+                                        <Setter TargetName="ScheduleBar" Property="Background" Value="#FDF4E7"/>
+                                        <Setter TargetName="ScheduleBar" Property="BorderBrush" Value="#F3D9B5"/>
+                                        <Setter TargetName="ScheduleIcon" Property="Kind" Value="CalendarClockOutline"/>
+                                        <Setter TargetName="ScheduleIcon" Property="Foreground" Value="#B45309"/>
+                                        <Setter TargetName="ScheduleText" Property="Foreground" Value="#92400E"/>
+                                    </DataTrigger>
+
+                                    <DataTrigger Binding="{Binding TrangThaiVatLy}" Value="DangThue">
                                         <Setter TargetName="StatusBadge" Property="Background" Value="#FDF4E7"/>
                                         <Setter TargetName="StatusBadge" Property="BorderBrush" Value="#F3D9B5"/>
                                         <Setter TargetName="StatusDot" Property="Fill" Value="#D97706"/>
                                         <Setter TargetName="StatusText" Property="Foreground" Value="#AD7027"/>
                                     </DataTrigger>
 
-                                    <!-- Đã đặt / Đang được đặt -->
-                                    <DataTrigger Binding="{Binding TrangThai}" Value="Đã đặt">
-                                        <Setter TargetName="StatusBadge" Property="Background" Value="#EFF6FF"/>
-                                        <Setter TargetName="StatusBadge" Property="BorderBrush" Value="#BFDBFE"/>
-                                        <Setter TargetName="StatusDot" Property="Fill" Value="#2563EB"/>
-                                        <Setter TargetName="StatusText" Property="Foreground" Value="#1D4ED8"/>
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding TrangThai}" Value="Đang được đặt">
-                                        <Setter TargetName="StatusBadge" Property="Background" Value="#EFF6FF"/>
-                                        <Setter TargetName="StatusBadge" Property="BorderBrush" Value="#BFDBFE"/>
-                                        <Setter TargetName="StatusDot" Property="Fill" Value="#2563EB"/>
-                                        <Setter TargetName="StatusText" Property="Foreground" Value="#1D4ED8"/>
-                                    </DataTrigger>
-
-                                    <!-- Đang bảo dưỡng -->
-                                    <DataTrigger Binding="{Binding TrangThai}" Value="Đang bảo dưỡng">
+                                    <DataTrigger Binding="{Binding TrangThaiVatLy}" Value="BaoTri">
                                         <Setter TargetName="StatusBadge" Property="Background" Value="#FEF2F2"/>
                                         <Setter TargetName="StatusBadge" Property="BorderBrush" Value="#FECACA"/>
                                         <Setter TargetName="StatusDot" Property="Fill" Value="#DC2626"/>
                                         <Setter TargetName="StatusText" Property="Foreground" Value="#B91C1C"/>
+                                        <Setter TargetName="ScheduleBar" Property="Background" Value="#FEF2F2"/>
+                                        <Setter TargetName="ScheduleBar" Property="BorderBrush" Value="#FECACA"/>
+                                        <Setter TargetName="ScheduleIcon" Property="Kind" Value="WrenchOutline"/>
+                                        <Setter TargetName="ScheduleIcon" Property="Foreground" Value="#B91C1C"/>
+                                        <Setter TargetName="ScheduleText" Property="Foreground" Value="#B91C1C"/>
                                     </DataTrigger>
 
-                                    <!-- Ngưng hoạt động -->
-                                    <DataTrigger Binding="{Binding TrangThai}" Value="Ngưng hoạt động">
+                                    <DataTrigger Binding="{Binding TrangThaiVatLy}" Value="NgungHoatDong">
                                         <Setter TargetName="StatusBadge" Property="Background" Value="#F1F5F9"/>
                                         <Setter TargetName="StatusBadge" Property="BorderBrush" Value="#CBD5E1"/>
                                         <Setter TargetName="StatusDot" Property="Fill" Value="#64748B"/>
                                         <Setter TargetName="StatusText" Property="Foreground" Value="#475569"/>
+                                        <Setter TargetName="ScheduleBar" Property="Background" Value="#F1F5F9"/>
+                                        <Setter TargetName="ScheduleBar" Property="BorderBrush" Value="#CBD5E1"/>
+                                        <Setter TargetName="ScheduleIcon" Property="Kind" Value="CalendarRemoveOutline"/>
+                                        <Setter TargetName="ScheduleIcon" Property="Foreground" Value="#64748B"/>
+                                        <Setter TargetName="ScheduleText" Property="Foreground" Value="#475569"/>
                                         <Setter TargetName="VehicleCard" Property="Opacity" Value="0.72"/>
                                         <Setter TargetName="DeleteIcon" Property="Kind" Value="Restore"/>
                                     </DataTrigger>
@@ -716,28 +838,26 @@
                     </ItemsControl>
                 </ScrollViewer>
 
-                <!-- Trạng thái rỗng khi lọc không có xe -->
-                <Border Background="White" CornerRadius="12" BorderBrush="#E5EBE7" BorderThickness="1"
+                <!-- Trạng thái rỗng -->
+                <Border Background="White" CornerRadius="12" BorderBrush="#E2E8F0" BorderThickness="1"
                         Visibility="{Binding KhongCoDuLieu, Converter={StaticResource BoolToVis}}">
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24">
-                        <materialDesign:PackIcon Kind="CarOutline" Width="54" Height="54"
-                                                 Foreground="#A3B4AC" HorizontalAlignment="Center"/>
+                        <materialDesign:PackIcon Kind="CarOutline" Width="52" Height="52"
+                                                 Foreground="#94A3B8" HorizontalAlignment="Center"/>
                         <TextBlock Text="Không tìm thấy phương tiện phù hợp"
-                                   FontSize="16" FontWeight="SemiBold" Foreground="#20362D"
+                                   FontSize="16" FontWeight="SemiBold" Foreground="#1E293B"
                                    HorizontalAlignment="Center" Margin="0,10,0,4"/>
-                        <TextBlock Text="Thử đổi từ khóa tìm kiếm, chọn lại phân khúc hoặc thêm xe mới vào hệ thống."
-                                   FontSize="12" Foreground="#7A8B82" HorizontalAlignment="Center" Margin="0,0,0,14"/>
+                        <TextBlock Text="Thử đổi phân khúc, trạng thái, khoảng ngày hoặc đặt lại bộ lọc."
+                                   FontSize="12" Foreground="#64748B" HorizontalAlignment="Center" Margin="0,0,0,14"/>
                         <Button Content="Đặt lại bộ lọc" Command="{Binding ResetFilterCommand}"
                                 Style="{StaticResource CardPrimaryBtnStyle}" Padding="16,0" HorizontalAlignment="Center"/>
                     </StackPanel>
                 </Border>
             </Grid>
 
-            <!-- ============================================================ -->
-            <!-- ROW 4: THANH TRẠNG THÁI                                      -->
-            <!-- ============================================================ -->
-            <TextBlock Grid.Row="4" Text="{Binding StatusMessage}"
-                       Foreground="#6C7C74" FontSize="11.5" Margin="2,8,0,0" TextWrapping="Wrap"/>
+            <!-- ==================== ROW 5: THANH TRẠNG THÁI ==================== -->
+            <TextBlock Grid.Row="5" Text="{Binding StatusMessage}"
+                       Foreground="#64748B" FontSize="11.5" Margin="2,8,0,0" TextWrapping="Wrap"/>
         </Grid>
     </Grid>
 </UserControl>
