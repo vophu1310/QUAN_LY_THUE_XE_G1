@@ -1,5 +1,6 @@
 using System.Windows;
-using QUAN_LY_THUE_XE.Views;
+using System.Windows.Input;
+using QUAN_LY_THUE_XE.ViewModels;
 
 namespace QUAN_LY_THUE_XE
 {
@@ -8,28 +9,32 @@ namespace QUAN_LY_THUE_XE
         public MainWindow()
         {
             InitializeComponent();
-            // Mở sẵn VehicleView để bạn test trực tiếp
-            MainContentArea.Content = new VehicleView();
+            DataContext = new MainWindowViewModel();
         }
 
-        private void BtnDashboard_Click(object sender, RoutedEventArgs e)
+        private void Window_MouseDown(object sender, MouseButtonEventArgs e)
         {
-            MainContentArea.Content = new DashboardView();
+            if (e.ChangedButton == MouseButton.Left)
+            {
+                DragMove();
+            }
         }
 
-        private void BtnVehicle_Click(object sender, RoutedEventArgs e)
+        private void BtnMinimize_Click(object sender, RoutedEventArgs e)
         {
-            MainContentArea.Content = new VehicleView();
+            WindowState = WindowState.Minimized;
         }
 
-        private void BtnRental_Click(object sender, RoutedEventArgs e)
+        private void BtnMaximize_Click(object sender, RoutedEventArgs e)
         {
-            MainContentArea.Content = new RentalView();
+            WindowState = WindowState == WindowState.Maximized
+                ? WindowState.Normal
+                : WindowState.Maximized;
         }
 
-        private void BtnCustomer_Click(object sender, RoutedEventArgs e)
+        private void BtnClose_Click(object sender, RoutedEventArgs e)
         {
-            MainContentArea.Content = new CustomerView();
+            Application.Current.Shutdown();
         }
     }
 }
