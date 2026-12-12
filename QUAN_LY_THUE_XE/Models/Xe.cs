@@ -1,5 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 
 namespace QUAN_LY_THUE_XE.Models
 {
@@ -9,25 +9,48 @@ namespace QUAN_LY_THUE_XE.Models
         public int MaXe { get; set; }
 
         [Required, MaxLength(20)]
-        public string BienSo { get; set; } // Ví dụ: 51F-123.45
+        public string BienSo { get; set; } = string.Empty;
 
         [Required, MaxLength(100)]
-        public string TenXe { get; set; } // Ví dụ: Toyota Camry 2.5Q
+        public string TenXe { get; set; } = string.Empty;
 
-        public string HangXe { get; set; } // Toyota, Honda, Mazda, VinFast
+        [Required, MaxLength(50)]
+        public string HangXe { get; set; } = string.Empty;
+
+        // "Sedan", "SUV", "MPV"
+        [Required, MaxLength(30)]
+        public string PhanKhuc { get; set; } = "Sedan";
+
         public int NamSanXuat { get; set; }
-        public int SoChoNgoi { get; set; } // 4 chỗ, 7 chỗ
-        public decimal GiaThueNgay { get; set; } // Giá thuê 1 ngày (VD: 800.000)
-        public decimal TienCocMacDinh { get; set; } // Tiền cọc xe yêu cầu
+
+        public int SoChoNgoi { get; set; }
+
+        [MaxLength(30)]
+        public string HopSo { get; set; } = "Tự động";
+
+        [MaxLength(30)]
+        public string LoaiNhienLieu { get; set; } = "Xăng";
+
+        // Công suất động cơ (đơn vị HP)
+        public int MaLuc { get; set; }
+
+        [MaxLength(30)]
+        public string DungTichDongCo { get; set; } = string.Empty;
+
+        public int GioiHanKmNgay { get; set; } = 300;
+
+        public decimal GiaThueNgay { get; set; }
+
         public int SoKmHienTai { get; set; }
 
-        public string HinhAnh { get; set; } = ""; // Đường dẫn ảnh hoặc tên file ảnh
+        // "SanSang", "DangThue", "BaoTri", "NgungHoatDong"
+        [Required, MaxLength(30)]
+        public string TrangThaiVatLy { get; set; } = "SanSang";
 
-        // "Sẵn sàng", "Đang thuê", "Đang bảo dưỡng"
-        public string TrangThai { get; set; } = "Sẵn sàng";
+        [MaxLength(500)]
+        public string HinhAnh { get; set; } = string.Empty;
 
-        public int? MaLoaiXe { get; set; }
-        [ForeignKey(nameof(MaLoaiXe))]
-        public virtual LoaiXe LoaiXe { get; set; }
+        // Navigation Properties
+        public virtual ICollection<DonThue> DanhSachDonThue { get; set; } = new List<DonThue>();
     }
 }
