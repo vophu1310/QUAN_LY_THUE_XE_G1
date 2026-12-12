@@ -109,11 +109,25 @@ namespace QUAN_LY_THUE_XE.Views
                 return;
             }
 
+            if (dpHanGPLX.SelectedDate == null || dpHanGPLX.SelectedDate.Value.Date <= DateTime.Today)
+            {
+                LogService.GhiNhatKy(
+                    "ValidateKhachHang",
+                    tbMaKH.Text,
+                    $"Hạn GPLX không hợp lệ: {dpHanGPLX.SelectedDate?.ToString("dd/MM/yyyy") ?? "trống"}");
+                MessageBox.Show(
+                    "Hạn GPLX phải lớn hơn ngày hiện tại.",
+                    "Hạn GPLX không hợp lệ",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
+
             KhachHangMoi.HoTen = tbHoTen.Text.Trim();
             KhachHangMoi.SoDienThoai = sdt;
             KhachHangMoi.CCCD = cccd;
             KhachHangMoi.GPLX = gplx;
-            KhachHangMoi.HanGPLX = dpHanGPLX.SelectedDate ?? DateTime.Today.AddYears(5);
+            KhachHangMoi.HanGPLX = dpHanGPLX.SelectedDate.Value.Date;
             KhachHangMoi.DiaChi = tbDiaChi.Text.Trim();
 
             string ghiChu = StripStatusTag(tbGhiChu.Text);

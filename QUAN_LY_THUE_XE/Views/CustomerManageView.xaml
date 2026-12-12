@@ -161,7 +161,7 @@
                              Padding="0,0,10,0"/>
 
                     <TextBlock Grid.Column="1"
-                               Text="Tìm bằng SĐT hoặc CCCD"
+                               Text="Tìm theo Tên, SĐT hoặc CCCD"
                                Foreground="#8A9890"
                                FontSize="11.5"
                                VerticalAlignment="Center"
@@ -200,6 +200,7 @@
                 <ComboBoxItem Content="Trạng thái"/>
                 <ComboBoxItem Content="An toàn"/>
                 <ComboBoxItem Content="Cảnh báo"/>
+                <ComboBoxItem Content="Blacklist"/>
             </ComboBox>
 
             <!-- Số lượng khách hàng -->

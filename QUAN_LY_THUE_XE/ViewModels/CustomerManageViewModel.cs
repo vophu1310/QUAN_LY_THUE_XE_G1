@@ -237,7 +237,11 @@ namespace QUAN_LY_THUE_XE.ViewModels
             }
             else if (StatusFilterIndex == 2)
             {
-                query = query.Where(c => c.IsBlacklisted || c.IsWarning);
+                query = query.Where(c => c.IsWarning);
+            }
+            else if (StatusFilterIndex == 3)
+            {
+                query = query.Where(c => c.IsBlacklisted);
             }
 
             var filtered = query.ToList();
