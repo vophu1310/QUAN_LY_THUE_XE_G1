@@ -63,6 +63,7 @@ namespace QUAN_LY_THUE_XE.Views
 
         private void BtnLuu_Click(object sender, RoutedEventArgs e)
         {
+            // Validation lớp 1.1: Kiểm tra các trường bắt buộc không được để trống
             if (string.IsNullOrWhiteSpace(tbHoTen.Text)
                 || string.IsNullOrWhiteSpace(tbSoDienThoai.Text)
                 || string.IsNullOrWhiteSpace(tbCCCD.Text)
@@ -76,6 +77,7 @@ namespace QUAN_LY_THUE_XE.Views
                 return;
             }
 
+            // Validation lớp 1.2: CCCD phải đúng 12 chữ số
             string cccd = tbCCCD.Text.Trim();
             if (cccd.Length != 12 || !cccd.All(char.IsDigit))
             {
@@ -87,6 +89,7 @@ namespace QUAN_LY_THUE_XE.Views
                 return;
             }
 
+            // Validation lớp 1.3: Số điện thoại phải đúng 10 chữ số và bắt đầu bằng '0'
             string sdt = tbSoDienThoai.Text.Trim();
             if (sdt.Length != 10 || !sdt.All(char.IsDigit) || sdt[0] != '0')
             {
@@ -98,6 +101,7 @@ namespace QUAN_LY_THUE_XE.Views
                 return;
             }
 
+            // Validation lớp 1.4: Số GPLX phải đúng 12 chữ số
             string gplx = tbGPLX.Text.Trim();
             if (gplx.Length != 12 || !gplx.All(char.IsDigit))
             {
@@ -109,6 +113,7 @@ namespace QUAN_LY_THUE_XE.Views
                 return;
             }
 
+            // Validation lớp 1.5: Hạn GPLX bắt buộc phải lớn hơn ngày hiện tại
             if (dpHanGPLX.SelectedDate == null || dpHanGPLX.SelectedDate.Value.Date <= DateTime.Today)
             {
                 LogService.GhiNhatKy(
@@ -123,24 +128,68 @@ namespace QUAN_LY_THUE_XE.Views
                 return;
             }
 
-            KhachHangMoi.HoTen = tbHoTen.Text.Trim();
+            // Lưu tạm dữ liệu đã chuẩn hóa để hiển thị xác nhận trước (chưa ghi đè KhachHangMoi)
+            string hoTen = tbHoTen.Text.Trim();
+            DateTime hanGPLX = dpHanGPLX.SelectedDate.Value.Date;
+            string diaChi = tbDiaChi.Text.Trim();
+            string ghiChu = StripStatusTag(tbGhiChu.Text);
+            string trangThaiHienThi = "An toàn";
+
+            // Khi đang sửa khách hàng: lấy tên trạng thái đang chọn và gắn tag vào đầu GhiChu
+            if (_isEditMode && pnlTrangThai.Visibility == Visibility.Visible)
+            {
+                trangThaiHienThi = (cbTrangThai.SelectedItem as System.Windows.Controls.ComboBoxItem)?.Content?.ToString() ?? "An toàn";
+                ghiChu = ApplyStatusTag(ghiChu, cbTrangThai.SelectedIndex, hanGPLX);
+            }
+
+            // Validation lớp 2: Rà soát lại toàn bộ thông tin trước khi lưu DB
+            string tomTat =
+                $"Vui lòng rà soát lại thông tin khách hàng trước khi lưu:\n\n" +
+                $"• Mã KH: {tbMaKH.Text}\n" +
+                $"• Họ tên: {hoTen}\n" +
+                $"• SĐT: {sdt}\n" +
+                $"• CCCD: {cccd}\n" +
+                $"• Số GPLX: {gplx}\n" +
+                $"• Hạn GPLX: {hanGPLX:dd/MM/yyyy}\n" +
+                $"• Địa chỉ: {(string.IsNullOrWhiteSpace(diaChi) ? "(Trống)" : diaChi)}\n" +
+                $"• Trạng thái: {trangThaiHienThi}\n" +
+                $"• Ghi chú: {(string.IsNullOrWhiteSpace(ghiChu) ? "(Trống)" : ghiChu)}";
+
+            var confirm = MessageBox.Show(
+                tomTat,
+                _isEditMode ? "Xác nhận cập nhật khách hàng" : "Xác nhận thêm khách hàng",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+            // Nếu người dùng chọn No: ghi log hủy và giữ nguyên dữ liệu cũ để chỉnh lại
+            if (confirm != MessageBoxResult.Yes)
+            {
+                LogService.GhiNhatKy(
+                    "HuyXacNhanKhachHang",
+                    tbMaKH.Text,
+                    $"Người dùng hủy xác nhận lưu thông tin khách hàng '{hoTen}'");
+                return;
+            }
+
+            // Chỉ khi người dùng chọn Yes mới cập nhật vào KhachHangMoi và trả DialogResult = true
+            KhachHangMoi.HoTen = hoTen;
             KhachHangMoi.SoDienThoai = sdt;
             KhachHangMoi.CCCD = cccd;
             KhachHangMoi.GPLX = gplx;
-            KhachHangMoi.HanGPLX = dpHanGPLX.SelectedDate.Value.Date;
-            KhachHangMoi.DiaChi = tbDiaChi.Text.Trim();
-
-            string ghiChu = StripStatusTag(tbGhiChu.Text);
-            if (_isEditMode && pnlTrangThai.Visibility == Visibility.Visible)
-            {
-                ghiChu = ApplyStatusTag(ghiChu, cbTrangThai.SelectedIndex, KhachHangMoi.HanGPLX);
-            }
+            KhachHangMoi.HanGPLX = hanGPLX;
+            KhachHangMoi.DiaChi = diaChi;
             KhachHangMoi.GhiChu = ghiChu;
+
+            LogService.GhiNhatKy(
+                _isEditMode ? "XacNhanSuaKhachHang" : "XacNhanThemKhachHang",
+                tbMaKH.Text,
+                $"Người dùng xác nhận lưu khách hàng '{hoTen}' (CCCD: {cccd}, Trạng thái: {trangThaiHienThi})");
 
             DialogResult = true;
             Close();
         }
 
+        // Bỏ tiền tố trạng thái (nếu có) ở đầu GhiChu để nhân viên sửa nội dung ghi chú sạch sẽ
         private static string StripStatusTag(string? ghiChu)
         {
             string text = (ghiChu ?? string.Empty).Trim();
@@ -154,6 +203,7 @@ namespace QUAN_LY_THUE_XE.Views
             return text;
         }
 
+        // Xác định chỉ số ComboBox trạng thái (0: Bình thường/An toàn, 1: Cảnh báo, 2: Blacklist) từ dữ liệu khách hàng
         private static int DetectStatusIndex(KhachHang kh)
         {
             string note = (kh.GhiChu ?? string.Empty).Trim();
@@ -177,6 +227,7 @@ namespace QUAN_LY_THUE_XE.Views
             return 0;
         }
 
+        // Gắn nhãn trạng thái vào đầu GhiChu để lưu xuống DB và đồng bộ với bộ lọc danh sách khách hàng
         private static string ApplyStatusTag(string ghiChu, int statusIndex, DateTime hanGPLX)
         {
             switch (statusIndex)
