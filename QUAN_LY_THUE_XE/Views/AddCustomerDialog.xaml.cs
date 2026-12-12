@@ -133,12 +133,12 @@ namespace QUAN_LY_THUE_XE.Views
             DateTime hanGPLX = dpHanGPLX.SelectedDate.Value.Date;
             string diaChi = tbDiaChi.Text.Trim();
             string ghiChu = StripStatusTag(tbGhiChu.Text);
-            string trangThaiHienThi = "An toàn";
+            string trangThaiHienThi = "Bình thường";
 
             // Khi đang sửa khách hàng: lấy tên trạng thái đang chọn và gắn tag vào đầu GhiChu
             if (_isEditMode && pnlTrangThai.Visibility == Visibility.Visible)
             {
-                trangThaiHienThi = (cbTrangThai.SelectedItem as System.Windows.Controls.ComboBoxItem)?.Content?.ToString() ?? "An toàn";
+                trangThaiHienThi = (cbTrangThai.SelectedItem as System.Windows.Controls.ComboBoxItem)?.Content?.ToString() ?? "Bình thường";
                 ghiChu = ApplyStatusTag(ghiChu, cbTrangThai.SelectedIndex, hanGPLX);
             }
 
