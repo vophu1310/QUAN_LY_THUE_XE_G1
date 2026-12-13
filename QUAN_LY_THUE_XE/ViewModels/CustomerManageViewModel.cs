@@ -287,10 +287,9 @@ namespace QUAN_LY_THUE_XE.ViewModels
 
         private void ThemKhachHang()
         {
-            var dialog = new AddCustomerDialog(new KhachHang(), isEditMode: false)
-            {
-                Owner = Application.Current?.MainWindow
-            };
+            var dialog = new AddCustomerDialog(new KhachHang(), isEditMode: false);
+            var owner = Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsVisible && w != dialog);
+            if (owner != null) dialog.Owner = owner;
 
             if (dialog.ShowDialog() != true)
                 return;
@@ -328,10 +327,9 @@ namespace QUAN_LY_THUE_XE.ViewModels
                 GhiChu = item.Model.GhiChu
             };
 
-            var dialog = new AddCustomerDialog(editCopy, isEditMode: true)
-            {
-                Owner = Application.Current?.MainWindow
-            };
+            var dialog = new AddCustomerDialog(editCopy, isEditMode: true);
+            var owner = Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsVisible && w != dialog);
+            if (owner != null) dialog.Owner = owner;
 
             if (dialog.ShowDialog() != true)
                 return;
