@@ -33,6 +33,181 @@ namespace QUAN_LY_THUE_XE.Services
             "ChoDuyet", "ChoCoc", "DaCoc", "DangThue"
         };
 
+        private static readonly object _seedExtraLock = new();
+        private static bool _daBoSungXeMau;
+
+        /// <summary>
+        /// Tự động bổ sung 5 xe mẫu đa dạng (nâng đội xe lên 10 chiếc) ngay trong VehicleService
+        /// để phục vụ kiểm thử phân trang (2 trang), lọc phân khúc, mức giá (>1.5tr), nhiên liệu (Hybrid/Dầu/Điện)
+        /// và cảnh báo mã lực HP mà không cần sửa file dùng chung DbInitializer.cs.
+        /// </summary>
+        private static void DamBaoDuLieuXeBoSung()
+        {
+            if (_daBoSungXeMau) return;
+
+            lock (_seedExtraLock)
+            {
+                if (_daBoSungXeMau) return;
+
+                try
+                {
+                    using var context = new AppDbContext();
+                    var danhSachXeBoSung = new[]
+                    {
+                        new Xe
+                        {
+                            BienSo = "51G-888.99",
+                            TenXe = "Honda Civic RS",
+                            HangXe = "Honda",
+                            PhanKhuc = "Sedan",
+                            NamSanXuat = 2024,
+                            SoChoNgoi = 5,
+                            HopSo = "Tự động CVT",
+                            LoaiNhienLieu = "Xăng",
+                            MaLuc = 176,
+                            DungTichDongCo = "1.5L",
+                            GioiHanKmNgay = 300,
+                            GiaThueNgay = 1100000m,
+                            SoKmHienTai = 6200,
+                            TrangThaiVatLy = TrangThaiSanSang,
+                            HinhAnh = "https://otohondaquan2.vn/wp-content/uploads/2024/11/honda-civic-rs-2025-102.jpg"
+                        },
+                        new Xe
+                        {
+                            BienSo = "51L-234.56",
+                            TenXe = "Hyundai Accent 1.5 AT",
+                            HangXe = "Hyundai",
+                            PhanKhuc = "Sedan",
+                            NamSanXuat = 2024,
+                            SoChoNgoi = 5,
+                            HopSo = "Tự động CVT",
+                            LoaiNhienLieu = "Xăng",
+                            MaLuc = 113,
+                            DungTichDongCo = "1.5L",
+                            GioiHanKmNgay = 300,
+                            GiaThueNgay = 680000m,
+                            SoKmHienTai = 9400,
+                            TrangThaiVatLy = TrangThaiSanSang,
+                            HinhAnh = "https://drive.gianhangvn.com/image/accent-2024-1-2633564j23807.jpg"
+                        },
+                        new Xe
+                        {
+                            BienSo = "51K-777.88",
+                            TenXe = "Kia Carnival Signature",
+                            HangXe = "Kia",
+                            PhanKhuc = "MPV",
+                            NamSanXuat = 2024,
+                            SoChoNgoi = 7,
+                            HopSo = "Tự động 8 cấp",
+                            LoaiNhienLieu = "Dầu",
+                            MaLuc = 199,
+                            DungTichDongCo = "2.2L",
+                            GioiHanKmNgay = 350,
+                            GiaThueNgay = 1850000m,
+                            SoKmHienTai = 7800,
+                            TrangThaiVatLy = TrangThaiSanSang,
+                            HinhAnh = "https://xehay.vn/uploads/images/2022/2/04/xehay-carnival-230222-1.jpeg"
+                        },
+                        new Xe
+                        {
+                            BienSo = "30K-889.99",
+                            TenXe = "VinFast VF 8 Plus",
+                            HangXe = "VinFast",
+                            PhanKhuc = "SUV",
+                            NamSanXuat = 2024,
+                            SoChoNgoi = 5,
+                            HopSo = "Tự động (Điện)",
+                            LoaiNhienLieu = "Điện",
+                            MaLuc = 402,
+                            DungTichDongCo = "87.7 kWh",
+                            GioiHanKmNgay = 350,
+                            GiaThueNgay = 1350000m,
+                            SoKmHienTai = 3500,
+                            TrangThaiVatLy = TrangThaiSanSang,
+                            HinhAnh = "https://i.postimg.cc/ncms223T/image-2048x-6a14fef69c3e4.jpg"
+                        },
+                        new Xe
+                        {
+                            BienSo = "51H-345.67",
+                            TenXe = "Toyota Innova Cross Hybrid",
+                            HangXe = "Toyota",
+                            PhanKhuc = "MPV",
+                            NamSanXuat = 2024,
+                            SoChoNgoi = 7,
+                            HopSo = "Tự động CVT",
+                            LoaiNhienLieu = "Hybrid",
+                            MaLuc = 183,
+                            DungTichDongCo = "2.0L",
+                            GioiHanKmNgay = 350,
+                            GiaThueNgay = 1450000m,
+                            SoKmHienTai = 5100,
+                            TrangThaiVatLy = TrangThaiSanSang,
+                            HinhAnh = "https://drive.gianhangvn.com/image/ngoai-that-xe-toyota-innova-cross-1-2520996j22961.jpg"
+                        },
+                        new Xe
+                        {
+                            BienSo = "71AH-036.11",
+                            TenXe = "VinFast VF8",
+                            HangXe = "VinFast",
+                            PhanKhuc = "SUV",
+                            NamSanXuat = 2024,
+                            SoChoNgoi = 5,
+                            HopSo = "Tự động (Điện)",
+                            LoaiNhienLieu = "Điện",
+                            MaLuc = 349,
+                            DungTichDongCo = "87.7 kWh",
+                            GioiHanKmNgay = 350,
+                            GiaThueNgay = 2500000m,
+                            SoKmHienTai = 2800,
+                            TrangThaiVatLy = TrangThaiSanSang,
+                            HinhAnh = "https://vinfastquangninh.com.vn/wp-content/uploads/2023/10/z5563076680315_20cc2d1649bda452c85db3f1af42a2b2-min.jpg"
+                        }
+                    };
+
+                    var xeHienCo = context.Xes
+                        .ToList()
+                        .ToDictionary(x => x.BienSo.ToUpperInvariant(), x => x);
+
+                    bool coThayDoi = false;
+                    foreach (var xe in danhSachXeBoSung)
+                    {
+                        string key = xe.BienSo.ToUpperInvariant();
+                        if (!xeHienCo.TryGetValue(key, out var existing))
+                        {
+                            context.Xes.Add(xe);
+                            coThayDoi = true;
+                        }
+                        else if (string.IsNullOrWhiteSpace(existing.HinhAnh) && !string.IsNullOrWhiteSpace(xe.HinhAnh))
+                        {
+                            existing.HinhAnh = xe.HinhAnh;
+                            coThayDoi = true;
+                        }
+                    }
+
+                    // Cập nhật ảnh .jpg cho Mazda CX-5 (51H-999.88) nếu đang dùng link .avif cũ hoặc bị trống
+                    const string urlMazdaCx5 = "https://vcdn1-vnexpress.vnecdn.net/2026/06/24/Mazda-CX-5-1782269386-7580-1782269535.jpg?w=1020&h=0&q=100&dpr=2&fit=crop&s=QYYsBeoStDvt5AdKskie8w";
+                    if (xeHienCo.TryGetValue("51H-999.88", out var mazdaCx5)
+                        && (string.IsNullOrWhiteSpace(mazdaCx5.HinhAnh)
+                            || mazdaCx5.HinhAnh.EndsWith(".avif", StringComparison.OrdinalIgnoreCase)))
+                    {
+                        mazdaCx5.HinhAnh = urlMazdaCx5;
+                        coThayDoi = true;
+                    }
+
+                    if (coThayDoi)
+                    {
+                        context.SaveChanges();
+                    }
+
+                    _daBoSungXeMau = true;
+                }
+                catch (Exception ex)
+                {
+                    LogService.GhiLoi(ex, "VehicleService.DamBaoDuLieuXeBoSung");
+                }
+            }
+        }
+
         public static string LayTenTrangThaiHienThi(string? trangThaiVatLy)
         {
             return trangThaiVatLy switch
@@ -152,6 +327,8 @@ namespace QUAN_LY_THUE_XE.Services
         {
             try
             {
+                DamBaoDuLieuXeBoSung();
+
                 using var context = new AppDbContext();
                 var list = context.Xes
                     .AsNoTracking()
@@ -174,6 +351,8 @@ namespace QUAN_LY_THUE_XE.Services
         {
             try
             {
+                DamBaoDuLieuXeBoSung();
+
                 using var context = new AppDbContext();
                 var list = context.Xes
                     .AsNoTracking()
