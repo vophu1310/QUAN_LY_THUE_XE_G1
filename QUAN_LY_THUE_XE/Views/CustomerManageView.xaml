@@ -2,18 +2,24 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:helpers="clr-namespace:QUAN_LY_THUE_XE.Helpers"
              FontFamily="Segoe UI">
+    <UserControl.Resources>
+        <helpers:StatusToColorConverter x:Key="StatusToColorConverter"/>
+        <helpers:CurrencyConverter x:Key="CurrencyConverter"/>
+    </UserControl.Resources>
     <Grid Background="#F4F7F5" Margin="28,22,28,20">
         <Grid.RowDefinitions>
-            
-            <RowDefinition Height="Auto" />
-            <!-- Row 0: Tiêu đề + 3 thẻ thống kê -->
             <RowDefinition Height="Auto"/>
-            <!-- Row 1: Thanh tìm kiếm + lọc + số lượng + nút thêm -->
-            <RowDefinition Height="*"/>
-            <!-- Row 2: Card trắng chứa DataGrid + Phân trang -->
+            <!-- Row 0: Tiêu đề + 4 thẻ thống kê -->
             <RowDefinition Height="Auto"/>
-            <!-- Row 3: Status bar -->
+            <!-- Row 1: Thanh tìm kiếm + lọc + số lượng + nút thêm/xóa -->
+            <RowDefinition Height="1.35*"/>
+            <!-- Row 2: Card trắng chứa DataGrid khách hàng + Phân trang -->
+            <RowDefinition Height="*" MinHeight="180"/>
+            <!-- Row 3: Card trắng chứa DataGrid Lịch sử các đơn đã thuê -->
+            <RowDefinition Height="Auto"/>
+            <!-- Row 4: Status bar -->
         </Grid.RowDefinitions>
 
         <!-- ============================================================ -->
@@ -508,9 +514,193 @@
         </Border>
 
         <!-- ============================================================ -->
-        <!-- ROW 3: THANH TRẠNG THÁI                                      -->
+        <!-- ROW 3: CARD LỊCH SỬ CÁC ĐƠN ĐÃ THUÊ CỦA KHÁCH ĐANG CHỌN      -->
         <!-- ============================================================ -->
-        <TextBlock Grid.Row="3"
+        <Border Grid.Row="3"
+                Background="White"
+                BorderBrush="#E6ECE8"
+                BorderThickness="1"
+                CornerRadius="12"
+                Margin="0,14,0,0"
+                ClipToBounds="True">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Tiêu đề bảng lịch sử -->
+                <Border Grid.Row="0"
+                        Background="#F8FAF9"
+                        BorderBrush="#EEF2EF"
+                        BorderThickness="0,0,0,1"
+                        Padding="16,10">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                            <materialDesign:PackIcon Kind="History"
+                                                     Width="16"
+                                                     Height="16"
+                                                     Foreground="#1D5C45"
+                                                     VerticalAlignment="Center"
+                                                     Margin="0,0,8,0"/>
+                            <TextBlock Text="Lịch sử các đơn đã thuê — "
+                                       FontSize="12.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="#152C23"
+                                       VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding TenKhachDangChon}"
+                                       FontSize="12.5"
+                                       FontWeight="Bold"
+                                       Foreground="#1D5C45"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <TextBlock Grid.Column="1"
+                                   Text="{Binding ThongBaoLichSu}"
+                                   FontSize="11"
+                                   Foreground="#64748B"
+                                   VerticalAlignment="Center"/>
+                    </Grid>
+                </Border>
+
+                <!-- DataGrid lịch sử thuê -->
+                <DataGrid Grid.Row="1"
+                          ItemsSource="{Binding LichSuThueCuaKhach}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          SelectionMode="Single"
+                          CanUserAddRows="False"
+                          CanUserReorderColumns="False"
+                          HeadersVisibility="Column"
+                          GridLinesVisibility="Horizontal"
+                          HorizontalGridLinesBrush="#F1F4F2"
+                          BorderThickness="0"
+                          Background="White"
+                          RowHeight="40"
+                          ColumnHeaderHeight="36"
+                          FontSize="11.5"
+                          VerticalContentAlignment="Center">
+                    <DataGrid.Resources>
+                        <Style x:Key="HistoryCellTextStyle" TargetType="TextBlock">
+                            <Setter Property="VerticalAlignment" Value="Center"/>
+                            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                            <Setter Property="Foreground" Value="#475569"/>
+                        </Style>
+                    </DataGrid.Resources>
+
+                    <DataGrid.ColumnHeaderStyle>
+                        <Style TargetType="DataGridColumnHeader">
+                            <Setter Property="Background" Value="#F8FAF9"/>
+                            <Setter Property="Foreground" Value="#5A6B62"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                            <Setter Property="FontSize" Value="11"/>
+                            <Setter Property="Padding" Value="14,0"/>
+                            <Setter Property="VerticalContentAlignment" Value="Center"/>
+                            <Setter Property="BorderBrush" Value="#EEF2EF"/>
+                            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                        </Style>
+                    </DataGrid.ColumnHeaderStyle>
+
+                    <DataGrid.CellStyle>
+                        <Style TargetType="DataGridCell">
+                            <Setter Property="Padding" Value="14,0"/>
+                            <Setter Property="BorderThickness" Value="0"/>
+                            <Setter Property="VerticalContentAlignment" Value="Center"/>
+                        </Style>
+                    </DataGrid.CellStyle>
+
+                    <DataGrid.Columns>
+                        <!-- Mã đơn -->
+                        <DataGridTextColumn Header="Mã đơn" Width="0.7*"
+                                            Binding="{Binding MaDon, StringFormat='#{0}'}"
+                                            ElementStyle="{StaticResource HistoryCellTextStyle}"/>
+
+                        <!-- Xe -->
+                        <DataGridTemplateColumn Header="Xe" Width="1.8*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Style="{StaticResource HistoryCellTextStyle}">
+                                        <TextBlock.Text>
+                                            <MultiBinding StringFormat="{}{0} {1} ({2})">
+                                                <Binding Path="Xe.HangXe"/>
+                                                <Binding Path="Xe.TenXe"/>
+                                                <Binding Path="Xe.BienSo"/>
+                                            </MultiBinding>
+                                        </TextBlock.Text>
+                                    </TextBlock>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <!-- Ngày bắt đầu -->
+                        <DataGridTextColumn Header="Ngày bắt đầu" Width="1*"
+                                            Binding="{Binding NgayBatDau, StringFormat='dd/MM/yyyy'}"
+                                            ElementStyle="{StaticResource HistoryCellTextStyle}"/>
+
+                        <!-- Ngày kết thúc -->
+                        <DataGridTextColumn Header="Ngày kết thúc" Width="1*"
+                                            Binding="{Binding NgayKetThuc, StringFormat='dd/MM/yyyy'}"
+                                            ElementStyle="{StaticResource HistoryCellTextStyle}"/>
+
+                        <!-- Tổng tiền dự kiến -->
+                        <DataGridTextColumn Header="Tổng tiền dự kiến" Width="1.2*"
+                                            Binding="{Binding TienThueDuKien, Converter={StaticResource CurrencyConverter}}"
+                                            ElementStyle="{StaticResource HistoryCellTextStyle}"/>
+
+                        <!-- Trạng thái -->
+                        <DataGridTemplateColumn Header="Trạng thái" Width="1*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Ellipse Width="7"
+                                                 Height="7"
+                                                 Fill="{Binding TrangThai, Converter={StaticResource StatusToColorConverter}}"
+                                                 VerticalAlignment="Center"
+                                                 Margin="0,0,7,0"/>
+                                        <TextBlock Text="{Binding TrangThai}"
+                                                   Foreground="{Binding TrangThai, Converter={StaticResource StatusToColorConverter}}"
+                                                   FontWeight="SemiBold"
+                                                   FontSize="11.5"
+                                                   VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <!-- Thông báo khi chưa chọn khách hoặc chưa có đơn -->
+                <TextBlock Grid.Row="1"
+                           Text="{Binding ThongBaoLichSu}"
+                           Foreground="#94A3B8"
+                           FontSize="12"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           Margin="0,28,0,0"
+                           IsHitTestVisible="False">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CoLichSuThue}" Value="False">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Grid>
+        </Border>
+
+        <!-- ============================================================ -->
+        <!-- ROW 4: THANH TRẠNG THÁI                                      -->
+        <!-- ============================================================ -->
+        <TextBlock Grid.Row="4"
                    Text="{Binding StatusMessage}"
                    Foreground="#64748B"
                    FontSize="11.5"

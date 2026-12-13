@@ -76,13 +76,33 @@ namespace QUAN_LY_THUE_XE.ViewModels
         public string MoTa => "Phân công cho: Hoàng • Phát triển CRUD khách hàng qua AddCustomerDialog, tìm kiếm theo CCCD/SĐT, validation 2 lớp và xem lịch sử đơn thuê.";
 
         public ObservableCollection<CustomerRowItem> DanhSachKhachHang { get; } = new();
+        public ObservableCollection<DonThue> LichSuThueCuaKhach { get; } = new();
 
         private CustomerRowItem? _selectedCustomer;
         public CustomerRowItem? SelectedCustomer
         {
             get => _selectedCustomer;
-            set => SetProperty(ref _selectedCustomer, value);
+            set
+            {
+                if (SetProperty(ref _selectedCustomer, value))
+                {
+                    OnPropertyChanged(nameof(TenKhachDangChon));
+                    LoadLichSuThue(value);
+                }
+            }
         }
+
+        public string TenKhachDangChon => SelectedCustomer != null
+            ? $"{SelectedCustomer.HoTen} (KH{SelectedCustomer.MaKH:D3})"
+            : "Chưa chọn khách hàng";
+
+        public bool CoLichSuThue => LichSuThueCuaKhach.Count > 0;
+
+        public string ThongBaoLichSu => SelectedCustomer == null
+            ? "Chọn một khách hàng ở bảng trên để xem lịch sử các đơn đã thuê."
+            : CoLichSuThue
+                ? $"{LichSuThueCuaKhach.Count} đơn thuê"
+                : $"Khách hàng {SelectedCustomer.HoTen} chưa có lịch sử đơn thuê xe nào.";
 
         private string _searchText = string.Empty;
         public string SearchText
@@ -209,6 +229,7 @@ namespace QUAN_LY_THUE_XE.ViewModels
                 SoKhachAnToan = TongSoKhachHang - SoKhachBlacklist - SoKhachCanhBao;
 
                 ApplyFilterAndPagination();
+                LoadLichSuThue(SelectedCustomer);
                 StatusMessage = $"Đã tải {TongSoKhachHang} khách hàng từ cơ sở dữ liệu.";
             }
             catch (Exception ex)
@@ -355,6 +376,23 @@ namespace QUAN_LY_THUE_XE.ViewModels
                 MessageBox.Show(thongBao, "Không thể xóa khách hàng đã có lịch sử hợp đồng thuê xe.", MessageBoxButton.OK, MessageBoxImage.Warning);
                 StatusMessage = thongBao;
             }
+        }
+
+        private void LoadLichSuThue(CustomerRowItem? customer)
+        {
+            LichSuThueCuaKhach.Clear();
+
+            if (customer != null)
+            {
+                var lichSu = _customerService.LayLichSuThueTheoKhachHang(customer.MaKH);
+                foreach (var don in lichSu)
+                {
+                    LichSuThueCuaKhach.Add(don);
+                }
+            }
+
+            OnPropertyChanged(nameof(CoLichSuThue));
+            OnPropertyChanged(nameof(ThongBaoLichSu));
         }
 
         private void XemLichSuKhachHang(CustomerRowItem? item)
