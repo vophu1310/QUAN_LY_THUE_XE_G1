@@ -36,11 +36,6 @@ namespace QUAN_LY_THUE_XE.Services
         private static readonly object _seedExtraLock = new();
         private static bool _daBoSungXeMau;
 
-        /// <summary>
-        /// Tự động bổ sung 5 xe mẫu đa dạng (nâng đội xe lên 10 chiếc) ngay trong VehicleService
-        /// để phục vụ kiểm thử phân trang (2 trang), lọc phân khúc, mức giá (>1.5tr), nhiên liệu (Hybrid/Dầu/Điện)
-        /// và cảnh báo mã lực HP mà không cần sửa file dùng chung DbInitializer.cs.
-        /// </summary>
         private static void DamBaoDuLieuXeBoSung()
         {
             if (_daBoSungXeMau) return;
@@ -51,9 +46,48 @@ namespace QUAN_LY_THUE_XE.Services
 
                 try
                 {
+                    const string urlMazdaCx5 = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTsJlqjYxbm9kA62P48SmwlYoeuvNfFaAOc12fQ6Fx9uQ&s=10";
+                    const string urlVf6Plus = "https://vinfastquangninh.com.vn/wp-content/uploads/2023/10/z5563076680315_20cc2d1649bda452c85db3f1af42a2b2-min.jpg";
+
                     using var context = new AppDbContext();
                     var danhSachXeBoSung = new[]
                     {
+                        new Xe
+                        {
+                            BienSo = "51H-999.88",
+                            TenXe = "Mazda CX-5 2.0 Premium",
+                            HangXe = "Mazda",
+                            PhanKhuc = "SUV",
+                            NamSanXuat = 2023,
+                            SoChoNgoi = 5,
+                            HopSo = "Tự động 6 cấp",
+                            LoaiNhienLieu = "Xăng",
+                            MaLuc = 156,
+                            DungTichDongCo = "2.0L",
+                            GioiHanKmNgay = 300,
+                            GiaThueNgay = 1200000m,
+                            SoKmHienTai = 8500,
+                            TrangThaiVatLy = TrangThaiSanSang,
+                            HinhAnh = urlMazdaCx5
+                        },
+                        new Xe
+                        {
+                            BienSo = "30A-667.67",
+                            TenXe = "VinFast VF 6 Plus",
+                            HangXe = "VinFast",
+                            PhanKhuc = "SUV",
+                            NamSanXuat = 2024,
+                            SoChoNgoi = 5,
+                            HopSo = "Tự động (Điện)",
+                            LoaiNhienLieu = "Điện",
+                            MaLuc = 201,
+                            DungTichDongCo = "59.6 kWh",
+                            GioiHanKmNgay = 300,
+                            GiaThueNgay = 950000m,
+                            SoKmHienTai = 4100,
+                            TrangThaiVatLy = TrangThaiSanSang,
+                            HinhAnh = urlVf6Plus
+                        },
                         new Xe
                         {
                             BienSo = "51G-888.99",
@@ -184,13 +218,20 @@ namespace QUAN_LY_THUE_XE.Services
                         }
                     }
 
-                    // Cập nhật ảnh .jpg cho Mazda CX-5 (51H-999.88) nếu đang dùng link .avif cũ hoặc bị trống
-                    const string urlMazdaCx5 = "https://vcdn1-vnexpress.vnecdn.net/2026/06/24/Mazda-CX-5-1782269386-7580-1782269535.jpg?w=1020&h=0&q=100&dpr=2&fit=crop&s=QYYsBeoStDvt5AdKskie8w";
                     if (xeHienCo.TryGetValue("51H-999.88", out var mazdaCx5)
                         && (string.IsNullOrWhiteSpace(mazdaCx5.HinhAnh)
-                            || mazdaCx5.HinhAnh.EndsWith(".avif", StringComparison.OrdinalIgnoreCase)))
+                            || mazdaCx5.HinhAnh.EndsWith(".avif", StringComparison.OrdinalIgnoreCase)
+                            || mazdaCx5.HinhAnh.Contains("vcdn1-vnexpress.vnecdn.net", StringComparison.OrdinalIgnoreCase)))
                     {
                         mazdaCx5.HinhAnh = urlMazdaCx5;
+                        coThayDoi = true;
+                    }
+
+                    if (xeHienCo.TryGetValue("30A-667.67", out var vf6Plus)
+                        && (string.IsNullOrWhiteSpace(vf6Plus.HinhAnh)
+                            || vf6Plus.HinhAnh.Contains("i.postimg.cc", StringComparison.OrdinalIgnoreCase)))
+                    {
+                        vf6Plus.HinhAnh = urlVf6Plus;
                         coThayDoi = true;
                     }
 
