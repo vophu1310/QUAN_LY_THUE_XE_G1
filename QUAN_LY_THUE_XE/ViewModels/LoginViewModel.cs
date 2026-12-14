@@ -138,6 +138,7 @@ namespace QUAN_LY_THUE_XE.ViewModels
                     Window nextWindow = UserSession.IsKhachHang
                         ? new CustomerWindow()
                         : new MainWindow();
+                    Application.Current.MainWindow = nextWindow;
 
                     nextWindow.Show();
 
