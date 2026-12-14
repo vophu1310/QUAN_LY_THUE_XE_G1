@@ -14,7 +14,7 @@ namespace QUAN_LY_THUE_XE.Data
         public DbSet<HoaDon> HoaDons { get; set; }
         public DbSet<NhatKyHeThong> NhatKyHeThongs { get; set; }
 
-        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) // 
         {
             if (!optionsBuilder.IsConfigured)
             {
