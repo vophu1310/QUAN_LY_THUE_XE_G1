@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Threading;
 using QUAN_LY_THUE_XE.Data;
@@ -12,8 +13,10 @@ namespace QUAN_LY_THUE_XE
         {
             base.OnStartup(e);
 
-            // Chặn mọi ngoại lệ không kiểm soát trên UI thread để app không bị crash đột ngột
+            // Chặn mọi ngoại lệ không kiểm soát trên UI thread & background thread để app không bị crash đột ngột
             DispatcherUnhandledException += App_DispatcherUnhandledException;
+            AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
+            TaskScheduler.UnobservedTaskException += TaskScheduler_UnobservedTaskException;
 
             try
             {
@@ -42,6 +45,20 @@ namespace QUAN_LY_THUE_XE
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
             e.Handled = true;
+        }
+
+        private void CurrentDomain_UnhandledException(object sender, UnhandledExceptionEventArgs e)
+        {
+            if (e.ExceptionObject is Exception ex)
+            {
+                LogService.GhiLoi(ex, "AppDomain.UnhandledException");
+            }
+        }
+
+        private void TaskScheduler_UnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
+        {
+            LogService.GhiLoi(e.Exception, "TaskScheduler.UnobservedTaskException");
+            e.SetObserved();
         }
     }
 }

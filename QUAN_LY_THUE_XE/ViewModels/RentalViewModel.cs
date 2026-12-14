@@ -160,6 +160,13 @@ namespace QUAN_LY_THUE_XE.ViewModels
             set { _thongBaoLoi = value; OnPropertyChanged(); }
         }
 
+        private string _lanCapNhatCuoi = "";
+        public string LanCapNhatCuoi
+        {
+            get => _lanCapNhatCuoi;
+            set { _lanCapNhatCuoi = value; OnPropertyChanged(); }
+        }
+
         // 7. Lệnh thao tác
         public ICommand TaoDonThueCommand { get; }
         public ICommand TraXeCommand { get; }
@@ -173,7 +180,11 @@ namespace QUAN_LY_THUE_XE.ViewModels
             ChonTabCommand = new RelayCommand(p =>
             {
                 if (p != null && int.TryParse(p.ToString(), out int tabIndex))
+                {
                     TabDangChon = tabIndex;
+                    if (tabIndex == 1)
+                        LoadDuLieu();
+                }
             });
 
             TaoDonThueCommand = new RelayCommand(ThucHienTaoDonThue, _ => CoXeSanSang);
@@ -228,6 +239,13 @@ namespace QUAN_LY_THUE_XE.ViewModels
             {
                 _rentalService = new RentalService(new AppDbContext());
 
+                // Giải phóng các đơn quá hạn giữ chỗ 30 phút trước khi nạp danh sách mới
+                System.Threading.Tasks.Task.Run(async () =>
+                {
+                    using var ctx = new AppDbContext();
+                    await new RentalService(ctx).GiaiPhongDonQuaHanAsync();
+                }).GetAwaiter().GetResult();
+
                 DanhSachKhachHang.Clear();
                 foreach (var kh in _rentalService.LayDanhSachKhachHang())
                     DanhSachKhachHang.Add(kh);
@@ -265,6 +283,7 @@ namespace QUAN_LY_THUE_XE.ViewModels
                 OnPropertyChanged(nameof(HinhAnhHienThi));
 
                 TinhToanChiPhi();
+                LanCapNhatCuoi = $"Cập nhật lúc {DateTime.Now:HH:mm:ss}";
             }
             catch (Exception ex)
             {

@@ -90,19 +90,26 @@ namespace QUAN_LY_THUE_XE.Views
 
         private static async Task LoadAndAssignAsync(Image image, string requestedPath)
         {
-            BitmapSource? bitmap = await LoadImageAsync(requestedPath);
-
-            var dispatcher = image.Dispatcher;
-            if (dispatcher == null) return;
-
-            await dispatcher.InvokeAsync(() =>
+            try
             {
-                string? current = GetSource(image)?.Trim();
-                if (string.Equals(current, requestedPath, StringComparison.Ordinal))
+                BitmapSource? bitmap = await LoadImageAsync(requestedPath);
+
+                var dispatcher = image.Dispatcher;
+                if (dispatcher == null || dispatcher.HasShutdownStarted || dispatcher.HasShutdownFinished) return;
+
+                await dispatcher.InvokeAsync(() =>
                 {
-                    image.Source = bitmap;
-                }
-            });
+                    string? current = GetSource(image)?.Trim();
+                    if (string.Equals(current, requestedPath, StringComparison.Ordinal))
+                    {
+                        image.Source = bitmap;
+                    }
+                });
+            }
+            catch
+            {
+                // Bỏ qua nếu control Image đã bị gỡ khỏi giao diện khi đang tải ảnh (VD: đang gõ lọc nhanh)
+            }
         }
 
         public static async Task<BitmapSource?> LoadImageAsync(string? rawPath, int decodePixelWidth = 480)

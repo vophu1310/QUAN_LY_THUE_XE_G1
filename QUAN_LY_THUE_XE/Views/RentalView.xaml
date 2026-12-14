@@ -471,19 +471,25 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <DockPanel Grid.Row="0" Margin="0,0,0,16">
-                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
-                            <TextBlock Text="Danh sách hợp đồng đang quản lý" FontWeight="Bold" FontSize="16" Foreground="#0F172A"/>
+                    <DockPanel Grid.Row="0" Margin="0,0,0,16" LastChildFill="False">
+                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+                            <TextBlock Text="Danh sách hợp đồng đang quản lý" FontWeight="Bold" FontSize="16" Foreground="#0F172A" VerticalAlignment="Center"/>
                             <Border Background="#F1F5F9" CornerRadius="6" Padding="8,2" Margin="10,0,0,0" VerticalAlignment="Center">
                                 <TextBlock Text="{Binding DanhSachDonThue.Count, StringFormat='{}{0} đơn'}" FontSize="12" FontWeight="SemiBold" Foreground="#475569"/>
                             </Border>
                         </StackPanel>
-                        <Button DockPanel.Dock="Right" Command="{Binding LamMoiCommand}" Background="Transparent" BorderThickness="0" Cursor="Hand">
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon Kind="Refresh" Width="16" Height="16" Foreground="#059669" VerticalAlignment="Center"/>
-                                <TextBlock Text="Làm mới" Margin="4,0,0,0" Foreground="#059669" FontSize="12" FontWeight="SemiBold"/>
-                            </StackPanel>
-                        </Button>
+                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding LanCapNhatCuoi}" FontSize="11.5" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                            <Button Command="{Binding LamMoiCommand}"
+                                    Background="#ECFDF5" BorderBrush="#A7F3D0" BorderThickness="1"
+                                    Padding="12,6" Cursor="Hand"
+                                    materialDesign:ButtonAssist.CornerRadius="8">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Kind="Refresh" Width="15" Height="15" Foreground="#059669" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Làm mới" Margin="5,0,0,0" Foreground="#047857" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
                     </DockPanel>
 
                     <!-- BẢNG DỮ LIỆU HỢP ĐỒNG (DataGrid) -->
@@ -603,10 +609,10 @@
                                                 Cursor="Hand" materialDesign:ButtonAssist.CornerRadius="6">
                                             <Button.Style>
                                                 <Style TargetType="Button">
-                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
                                                     <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding TrangThai}" Value="HoanThanh">
-                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <DataTrigger Binding="{Binding TrangThai}" Value="DangThue">
+                                                            <Setter Property="Visibility" Value="Visible"/>
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>

@@ -81,7 +81,7 @@
     </UserControl.Resources>
 
     <Grid Background="#F8FAFC">
-        <Grid Margin="26,34,26,18">
+        <Grid Margin="26,38,26,18">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <!-- Row 0: Header -->
@@ -93,18 +93,28 @@
 
             <!-- ==================== ROW 0: HEADER ==================== -->
             <Grid Grid.Row="0" Margin="0,0,0,12">
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Width="42" Height="42" CornerRadius="10" Background="#DCFCE7" Margin="0,0,12,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <Grid Grid.Column="0" VerticalAlignment="Center">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Width="42" Height="42" CornerRadius="10" Background="#DCFCE7" Margin="0,0,12,0" VerticalAlignment="Center">
                         <materialDesign:PackIcon Kind="CarSearchOutline" Width="22" Height="22"
                                                  Foreground="#166534" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
-                    <StackPanel VerticalAlignment="Center">
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
                         <TextBlock Text="{Binding TieuDe}" FontSize="22" FontWeight="Bold" Foreground="#0F172A"/>
-                        <TextBlock Text="{Binding MoTa}" FontSize="12" Foreground="#64748B" Margin="0,2,0,0"/>
+                        <TextBlock Text="{Binding MoTa}" FontSize="12" Foreground="#64748B" Margin="0,2,0,0" TextWrapping="Wrap"/>
                     </StackPanel>
-                </StackPanel>
+                </Grid>
 
-                <Border HorizontalAlignment="Right" VerticalAlignment="Center"
+                <Border Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center"
                         Background="#F0FDF4" BorderBrush="#BBF7D0" BorderThickness="1"
                         CornerRadius="9" Padding="12,6">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -448,37 +458,39 @@
                                     </StackPanel>
                                 </Border>
 
-                                <!-- Hộp Lịch xe rảnh / bận từ RentalService -->
-                                <Border CornerRadius="9" Padding="11,9" Margin="0,0,0,12" BorderThickness="1">
-                                    <Border.Style>
-                                        <Style TargetType="Border">
-                                            <Setter Property="Background" Value="#F0FDF4"/>
-                                            <Setter Property="BorderBrush" Value="#BBF7D0"/>
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding XeCoLichBan}" Value="True">
-                                                    <Setter Property="Background" Value="#FFFBEB"/>
-                                                    <Setter Property="BorderBrush" Value="#FDE68A"/>
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Border.Style>
+                                <!-- Hộp xác nhận khả dụng theo đúng khoảng ngày khách đang chọn (Phương án A) -->
+                                <Border Background="#F0FDF4" BorderBrush="#BBF7D0" BorderThickness="1"
+                                        CornerRadius="9" Padding="11,9" Margin="0,0,0,12">
                                     <StackPanel>
-                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
-                                            <materialDesign:PackIcon Kind="CalendarClockOutline" Width="15" Height="15"
-                                                                     Foreground="#166534" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                            <TextBlock Text="Lịch xe rảnh / bận (+24h đệm dọn xe)" FontSize="12" FontWeight="Bold" Foreground="#166534"/>
-                                        </StackPanel>
-                                        <TextBlock Text="{Binding LichRanhXeDuocChon}" FontSize="11.5" Foreground="#1E293B" TextWrapping="Wrap"/>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <materialDesign:PackIcon Grid.Column="0" Kind="CheckCircleOutline" Width="16" Height="16"
+                                                                     Foreground="#15803D" VerticalAlignment="Top" Margin="0,1,6,0"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding ThongBaoKhaDungTheoLich}"
+                                                       FontSize="12" FontWeight="SemiBold" Foreground="#166534" TextWrapping="Wrap"/>
+                                        </Grid>
+                                        <TextBlock Visibility="{Binding XeCoLichBan, Converter={StaticResource BoolToVis}}"
+                                                   FontSize="11" Foreground="#64748B" TextWrapping="Wrap" Margin="22,4,0,0">
+                                            <Run Text="Lịch khác của xe: " FontWeight="Medium"/>
+                                            <Run Text="{Binding LichRanhXeDuocChon, Mode=OneWay}"/>
+                                        </TextBlock>
                                     </StackPanel>
                                 </Border>
 
                                 <!-- Nhập lộ trình & quãng đường dự kiến (kích hoạt Cảnh báo lộ trình) -->
-                                <TextBlock Text="Dự kiến lộ trình &amp; quãng đường (kiểm tra an toàn xe)"
-                                           FontSize="12" FontWeight="Bold" Foreground="#334155" Margin="0,0,0,6"/>
+                                <TextBlock Text="Dự kiến lộ trình &amp; quãng đường (chọn gợi ý nhanh hoặc tự nhập bên dưới):"
+                                           FontSize="12" FontWeight="Bold" Foreground="#334155" Margin="0,0,0,6" TextWrapping="Wrap"/>
 
                                 <WrapPanel Orientation="Horizontal" Margin="0,0,0,6">
                                     <Button Content="HCM - Vũng Tàu (240km)" Style="{StaticResource QuickRouteChipStyle}"
                                             Command="{Binding ChonTuyenMauCommand}" CommandParameter="TP.HCM - Vũng Tàu|240"/>
+                                    <Button Content="HCM - Cần Thơ (350km)" Style="{StaticResource QuickRouteChipStyle}"
+                                            Command="{Binding ChonTuyenMauCommand}" CommandParameter="TP.HCM - Cần Thơ|350"/>
+                                    <Button Content="HCM - Phan Thiết (400km)" Style="{StaticResource QuickRouteChipStyle}"
+                                            Command="{Binding ChonTuyenMauCommand}" CommandParameter="TP.HCM - Phan Thiết|400"/>
                                     <Button Content="HCM - Đà Lạt (650km)" Style="{StaticResource QuickRouteChipStyle}"
                                             Command="{Binding ChonTuyenMauCommand}" CommandParameter="TP.HCM - Đà Lạt|650"/>
                                     <Button Content="HCM - Hà Nội (1700km)" Style="{StaticResource QuickRouteChipStyle}"
@@ -495,18 +507,48 @@
                                     <StackPanel Grid.Column="0">
                                         <TextBlock Text="Tuyến đường dự kiến" FontSize="11" Foreground="#64748B" Margin="0,0,0,3"/>
                                         <Border Background="White" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="7" Height="34">
-                                            <TextBox Text="{Binding TuyenDuongDuKien, UpdateSourceTrigger=PropertyChanged}"
-                                                     BorderThickness="0" Background="Transparent" Padding="9,0"
-                                                     VerticalContentAlignment="Center" FontSize="12.5" Foreground="#0F172A"/>
+                                            <Grid>
+                                                <TextBox Text="{Binding TuyenDuongDuKien, UpdateSourceTrigger=PropertyChanged}"
+                                                         BorderThickness="0" Background="Transparent" Padding="9,0"
+                                                         VerticalContentAlignment="Center" FontSize="12.5" Foreground="#0F172A"/>
+                                                <TextBlock Text="VD: TP.HCM - Nha Trang..." Foreground="#94A3B8" FontSize="12"
+                                                           Margin="10,0,8,0" VerticalAlignment="Center" IsHitTestVisible="False">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding TuyenDuongDuKien}" Value="">
+                                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </Grid>
                                         </Border>
                                     </StackPanel>
 
                                     <StackPanel Grid.Column="2">
                                         <TextBlock Text="Quãng đường (km)" FontSize="11" Foreground="#64748B" Margin="0,0,0,3"/>
                                         <Border Background="White" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="7" Height="34">
-                                            <TextBox Text="{Binding QuangDuongText, UpdateSourceTrigger=PropertyChanged}"
-                                                     BorderThickness="0" Background="Transparent" Padding="9,0"
-                                                     VerticalContentAlignment="Center" FontSize="12.5" Foreground="#0F172A"/>
+                                            <Grid>
+                                                <TextBox Text="{Binding QuangDuongText, UpdateSourceTrigger=PropertyChanged}"
+                                                         BorderThickness="0" Background="Transparent" Padding="9,0"
+                                                         VerticalContentAlignment="Center" FontSize="12.5" Foreground="#0F172A"/>
+                                                <TextBlock Text="VD: 350" Foreground="#94A3B8" FontSize="12"
+                                                           Margin="10,0,8,0" VerticalAlignment="Center" IsHitTestVisible="False">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding QuangDuongText}" Value="">
+                                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </Grid>
                                         </Border>
                                     </StackPanel>
                                 </Grid>

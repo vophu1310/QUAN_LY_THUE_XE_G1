@@ -59,6 +59,7 @@ namespace QUAN_LY_THUE_XE.ViewModels
                         _ngayTra = _ngayNhan.Date.AddDays(1);
                         OnPropertyChanged(nameof(NgayTra));
                     }
+                    OnPropertyChanged(nameof(ThongBaoKhaDungTheoLich));
                     TinhToanChiPhiVaCanhBao();
                     _ = TaiDanhSachXeKhaDungAsync();
                 }
@@ -82,6 +83,7 @@ namespace QUAN_LY_THUE_XE.ViewModels
                         ThongBaoLoi = string.Empty;
                         _ = TaiDanhSachXeKhaDungAsync();
                     }
+                    OnPropertyChanged(nameof(ThongBaoKhaDungTheoLich));
                     TinhToanChiPhiVaCanhBao();
                 }
             }
@@ -183,6 +185,9 @@ namespace QUAN_LY_THUE_XE.ViewModels
         public bool XeCoLichBan => !string.IsNullOrWhiteSpace(_lichRanhXeDuocChon)
             && _lichRanhXeDuocChon.StartsWith("Bận", StringComparison.OrdinalIgnoreCase);
 
+        public string ThongBaoKhaDungTheoLich =>
+            $"Xe sẵn sàng cho lịch {NgayNhan:dd/MM/yyyy} – {NgayTra:dd/MM/yyyy} (đã kiểm tra +24h đệm dọn xe)";
+
         private string _tuyenDuongDuKien = string.Empty;
         public string TuyenDuongDuKien
         {
@@ -201,6 +206,7 @@ namespace QUAN_LY_THUE_XE.ViewModels
                     string digits = new string((_quangDuongText ?? string.Empty).Where(char.IsDigit).ToArray());
                     _quangDuongDuKienKm = int.TryParse(digits, out int km) ? km : 0;
                     OnPropertyChanged(nameof(QuangDuongDuKienKm));
+                    OnPropertyChanged(nameof(ThongBaoKhaDungTheoLich));
                     TinhToanChiPhiVaCanhBao();
                 }
             }
@@ -393,48 +399,56 @@ namespace QUAN_LY_THUE_XE.ViewModels
 
         private void ApDungBoLocGiaVaTuKhoa()
         {
-            IEnumerable<Xe> query = _danhSachXeGocTheoNgay;
-
-            query = _selectedMucGiaIndex switch
+            try
             {
-                1 => query.Where(x => x.GiaThueNgay < 1000000m),
-                2 => query.Where(x => x.GiaThueNgay >= 1000000m && x.GiaThueNgay <= 1500000m),
-                3 => query.Where(x => x.GiaThueNgay > 1500000m),
-                _ => query
-            };
+                IEnumerable<Xe> query = _danhSachXeGocTheoNgay;
 
-            if (!string.IsNullOrWhiteSpace(_searchText))
-            {
-                string kw = _searchText.Trim();
-                query = query.Where(x =>
-                    x.TenXe.Contains(kw, StringComparison.OrdinalIgnoreCase)
-                    || x.HangXe.Contains(kw, StringComparison.OrdinalIgnoreCase)
-                    || x.BienSo.Contains(kw, StringComparison.OrdinalIgnoreCase)
-                    || x.LoaiNhienLieu.Contains(kw, StringComparison.OrdinalIgnoreCase));
+                query = _selectedMucGiaIndex switch
+                {
+                    1 => query.Where(x => x.GiaThueNgay < 1000000m),
+                    2 => query.Where(x => x.GiaThueNgay >= 1000000m && x.GiaThueNgay <= 1500000m),
+                    3 => query.Where(x => x.GiaThueNgay > 1500000m),
+                    _ => query
+                };
+
+                if (!string.IsNullOrWhiteSpace(_searchText))
+                {
+                    string kw = _searchText.Trim();
+                    query = query.Where(x =>
+                        (x.TenXe ?? string.Empty).Contains(kw, StringComparison.OrdinalIgnoreCase)
+                        || (x.HangXe ?? string.Empty).Contains(kw, StringComparison.OrdinalIgnoreCase)
+                        || (x.BienSo ?? string.Empty).Contains(kw, StringComparison.OrdinalIgnoreCase)
+                        || (x.LoaiNhienLieu ?? string.Empty).Contains(kw, StringComparison.OrdinalIgnoreCase));
+                }
+
+                var filtered = query.ToList();
+                int? maXeDangChon = SelectedXe?.MaXe;
+
+                DanhSachXeSanSang.Clear();
+                foreach (var xe in filtered)
+                {
+                    DanhSachXeSanSang.Add(xe);
+                }
+
+                OnPropertyChanged(nameof(KhongCoXeKhaDung));
+                ThongTinKetQuaLoc = $"Tìm thấy {filtered.Count} xe rảnh từ {NgayNhan:dd/MM/yyyy} đến {NgayTra:dd/MM/yyyy} (đã tính +24h đệm dọn xe)";
+
+                if (filtered.Count > 0)
+                {
+                    var giuLai = maXeDangChon.HasValue
+                        ? filtered.FirstOrDefault(x => x.MaXe == maXeDangChon.Value)
+                        : null;
+                    SelectedXe = giuLai ?? filtered[0];
+                }
+                else
+                {
+                    SelectedXe = null;
+                }
             }
-
-            var filtered = query.ToList();
-            int? maXeDangChon = SelectedXe?.MaXe;
-
-            DanhSachXeSanSang.Clear();
-            foreach (var xe in filtered)
+            catch (Exception ex)
             {
-                DanhSachXeSanSang.Add(xe);
-            }
-
-            OnPropertyChanged(nameof(KhongCoXeKhaDung));
-            ThongTinKetQuaLoc = $"Tìm thấy {filtered.Count} xe rảnh từ {NgayNhan:dd/MM/yyyy} đến {NgayTra:dd/MM/yyyy} (đã tính +24h đệm dọn xe)";
-
-            if (filtered.Count > 0)
-            {
-                var giuLai = maXeDangChon.HasValue
-                    ? filtered.FirstOrDefault(x => x.MaXe == maXeDangChon.Value)
-                    : null;
-                SelectedXe = giuLai ?? filtered[0];
-            }
-            else
-            {
-                SelectedXe = null;
+                LogService.GhiLoi(ex, "CustomerBookingViewModel.ApDungBoLocGiaVaTuKhoa");
+                ThongBaoLoi = $"Lỗi lọc danh sách xe: {ex.Message}";
             }
         }
 
@@ -524,6 +538,7 @@ namespace QUAN_LY_THUE_XE.ViewModels
 
             OnPropertyChanged(nameof(NgayNhan));
             OnPropertyChanged(nameof(NgayTra));
+            OnPropertyChanged(nameof(ThongBaoKhaDungTheoLich));
             OnPropertyChanged(nameof(SelectedPhanKhuc));
             OnPropertyChanged(nameof(SelectedMucGiaIndex));
             OnPropertyChanged(nameof(SearchText));
