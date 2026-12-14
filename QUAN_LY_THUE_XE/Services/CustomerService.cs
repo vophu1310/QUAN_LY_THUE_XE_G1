@@ -13,6 +13,20 @@ namespace QUAN_LY_THUE_XE.Services
     /// </summary>
     public class CustomerService
     {
+        public int LayMaKhachHangTiepTheo()
+        {
+            try
+            {
+                using var context = new AppDbContext();
+                int maxId = context.KhachHangs.Any() ? context.KhachHangs.Max(k => k.MaKH) : 0;
+                return maxId + 1;
+            }
+            catch (Exception ex)
+            {
+                LogService.GhiLoi(ex, "CustomerService.LayMaKhachHangTiepTheo");
+                return 1;
+            }
+        }
         public List<KhachHang> LayTatCaKhachHang()
         {
             try
@@ -54,20 +68,74 @@ namespace QUAN_LY_THUE_XE.Services
             }
         }
 
+
+        // Hàm kiểm tra hợp lệ dữ liệu khách hàng ở tầng Service (chặn dữ liệu lỗi trước khi ghi DB)
+        private static bool ValidateKhachHang(KhachHang? kh, out string thongBao)
+        {
+            thongBao = string.Empty;
+
+            if (kh == null)
+            {
+                thongBao = "Thông tin khách hàng không hợp lệ.";
+                return false;
+            }
+
+            string hoTen = (kh.HoTen ?? string.Empty).Trim();
+            string cccd = (kh.CCCD ?? string.Empty).Trim();
+            string sdt = (kh.SoDienThoai ?? string.Empty).Trim();
+            string gplx = (kh.GPLX ?? string.Empty).Trim();
+
+            if (string.IsNullOrWhiteSpace(hoTen)
+                || string.IsNullOrWhiteSpace(cccd)
+                || string.IsNullOrWhiteSpace(sdt)
+                || string.IsNullOrWhiteSpace(gplx))
+            {
+                thongBao = "Vui lòng nhập đầy đủ Họ tên, Số điện thoại, CCCD và Số GPLX.";
+                return false;
+            }
+
+            if (cccd.Length != 12 || !cccd.All(char.IsDigit))
+            {
+                thongBao = "Số CCCD phải gồm đúng 12 chữ số.";
+                return false;
+            }
+
+            if (sdt.Length != 10 || !sdt.All(char.IsDigit) || sdt[0] != '0')
+            {
+                thongBao = "Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0.";
+                return false;
+            }
+
+            if (kh.HanGPLX.Date <= DateTime.Today)
+            {
+                thongBao = "Hạn GPLX phải lớn hơn ngày hiện tại.";
+                return false;
+            }
+
+            return true;
+        }
+
         public bool ThemKhachHang(KhachHang kh, out string thongBao)
         {
             thongBao = string.Empty;
+
+            // Kiểm tra định dạng và hạn GPLX trước khi mở kết nối DB
+            if (!ValidateKhachHang(kh, out thongBao))
+                return false;
+
             try
             {
                 using var context = new AppDbContext();
+                string cccdMoi = kh.CCCD.Trim();
 
-                if (context.KhachHangs.Any(k => k.CCCD == kh.CCCD.Trim()))
+                // Kiểm tra trùng CCCD với bất kỳ khách hàng nào đã có trong DB
+                if (context.KhachHangs.Any(k => k.CCCD == cccdMoi))
                 {
-                    thongBao = $"Số CCCD '{kh.CCCD}' đã tồn tại trong hệ thống.";
+                    thongBao = $"Số CCCD '{cccdMoi}' đã tồn tại trong hệ thống.";
                     return false;
                 }
 
-                kh.CCCD = kh.CCCD.Trim();
+                kh.CCCD = cccdMoi;
                 kh.HoTen = kh.HoTen.Trim();
                 kh.SoDienThoai = kh.SoDienThoai.Trim();
                 kh.GPLX = (kh.GPLX ?? string.Empty).Trim();
@@ -92,6 +160,11 @@ namespace QUAN_LY_THUE_XE.Services
         public bool CapNhatKhachHang(KhachHang kh, out string thongBao)
         {
             thongBao = string.Empty;
+
+            // Kiểm tra định dạng và hạn GPLX trước khi mở kết nối DB
+            if (!ValidateKhachHang(kh, out thongBao))
+                return false;
+
             try
             {
                 using var context = new AppDbContext();
@@ -103,6 +176,7 @@ namespace QUAN_LY_THUE_XE.Services
                 }
 
                 string cccdMoi = kh.CCCD.Trim();
+                // Kiểm tra trùng CCCD với khách hàng khác trong DB
                 if (context.KhachHangs.Any(k => k.CCCD == cccdMoi && k.MaKH != kh.MaKH))
                 {
                     thongBao = $"Số CCCD '{cccdMoi}' đã thuộc về khách hàng khác.";

@@ -3,26 +3,488 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              FontFamily="Segoe UI">
-    <Grid Background="#F8FAFC" Margin="28,36,28,24">
-        <Border Background="White" CornerRadius="16" BorderBrush="#E2E8F0" BorderThickness="1" Padding="36"
-                VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="700">
-            <StackPanel HorizontalAlignment="Center">
-                <Border Width="64" Height="64" CornerRadius="32" Background="#DCFCE7" HorizontalAlignment="Center" Margin="0,0,0,18">
-                    <materialDesign:PackIcon Kind="CardAccountDetailsOutline" Width="32" Height="32" Foreground="#166534"
-                                             HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                </Border>
-                <TextBlock Text="{Binding TieuDe}" FontSize="22" FontWeight="Bold" Foreground="#0F172A" HorizontalAlignment="Center"/>
-                <TextBlock Text="{Binding MoTa}" FontSize="13.5" Foreground="#475569" TextWrapping="Wrap"
-                           TextAlignment="Center" Margin="0,10,0,20" LineHeight="20"/>
-                <Border Background="#F0FDF4" BorderBrush="#BBF7D0" BorderThickness="1" CornerRadius="10" Padding="20,14" HorizontalAlignment="Center">
+
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <!-- Label chuẩn form -->
+        <Style x:Key="ProfileLabelStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#334155"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+        </Style>
+
+        <!-- TextBox chuẩn đồng bộ AddCustomerDialog & CustomerManageView -->
+        <Style x:Key="ProfileInputStyle" TargetType="TextBox">
+            <Setter Property="Height" Value="42"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="12,0"/>
+            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="Foreground" Value="#0F172A"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#E2E8F0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="InputBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          VerticalAlignment="Center"
+                                          Padding="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsReadOnly" Value="True">
+                                <Setter TargetName="InputBorder" Property="Background" Value="#F1F5F9"/>
+                                <Setter Property="Foreground" Value="#475569"/>
+                            </Trigger>
+                            <Trigger Property="IsFocused" Value="True">
+                                <Setter TargetName="InputBorder" Property="BorderBrush" Value="#059669"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Nút chính (Xanh rêu đậm #14532D) -->
+        <Style x:Key="PrimaryActionButtonStyle" TargetType="Button">
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Padding" Value="20,0"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="#14532D"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="BtnBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Background" Value="#166534"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="BtnBorder" Property="Opacity" Value="0.6"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Nút phụ (Trắng viền xám #CBD5E1) -->
+        <Style x:Key="SecondaryActionButtonStyle" TargetType="Button">
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Padding" Value="18,0"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Foreground" Value="#475569"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#CBD5E1"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="BtnBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Background" Value="#F8FAFC"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Background="#F8FAFC">
+        <Grid Margin="28,36,28,28" MaxWidth="1060">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- ============================================================ -->
+            <!-- HEADER: TIÊU ĐỀ + MÔ TẢ + TRẠNG THÁI TÀI KHOẢN               -->
+            <!-- ============================================================ -->
+            <Grid Grid.Row="0" Margin="0,0,0,24">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="{Binding TieuDe}"
+                               FontSize="23"
+                               FontWeight="Bold"
+                               Foreground="#152C23"/>
+                    <TextBlock Text="{Binding MoTa}"
+                               FontSize="13"
+                               Foreground="#64748B"
+                               Margin="0,4,0,0"/>
+                </StackPanel>
+
+            </Grid>
+
+            <!-- ============================================================ -->
+            <!-- BODY: 2 CỘT (THẺ TÓM TẮT TRÁI + FORM CHI TIẾT PHẢI)          -->
+            <!-- ============================================================ -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="310"/>
+                    <ColumnDefinition Width="22"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- ==================== CỘT TRÁI: THẺ TÓM TẮT ==================== -->
+                <Border Grid.Column="0"
+                        Background="White"
+                        BorderBrush="#E2E8F0"
+                        BorderThickness="1"
+                        CornerRadius="16"
+                        Padding="24"
+                        VerticalAlignment="Top">
                     <StackPanel>
-                        <TextBlock Text="{Binding KhachHangHienTai.HoTen, StringFormat='Họ tên: {0}', FallbackValue='Khách hàng'}"
-                                   Foreground="#166534" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center"/>
-                        <TextBlock Text="{Binding KhachHangHienTai.CCCD, StringFormat='CCCD: {0}', FallbackValue='---'}"
-                                   Foreground="#15803D" FontSize="12.5" Margin="0,4,0,0" HorizontalAlignment="Center"/>
+                        <!-- Avatar biểu tượng khách hàng -->
+                        <Border Width="76" Height="76" CornerRadius="38"
+                                Background="#DCFCE7"
+                                HorizontalAlignment="Center"
+                                Margin="0,4,0,16">
+                            <materialDesign:PackIcon Kind="AccountOutline"
+                                                     Width="36" Height="36"
+                                                     Foreground="#166534"
+                                                     HorizontalAlignment="Center"
+                                                     VerticalAlignment="Center"/>
+                        </Border>
+
+                        <TextBlock Text="{Binding HoTen}"
+                                   FontSize="18"
+                                   FontWeight="Bold"
+                                   Foreground="#0F172A"
+                                   TextAlignment="Center"
+                                   TextWrapping="Wrap"/>
+
+                        
+
+                        <Border Background="#F1F5F9"
+                                CornerRadius="8"
+                                Padding="12,5"
+                                HorizontalAlignment="Center"
+                                Margin="0,10,0,20">
+                            <TextBlock Text="{Binding MaKHText, StringFormat='Mã khách hàng: {0}'}"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Foreground="#334155"/>
+                        </Border>
+
+                        <Border Height="1" Background="#F1F5F9" Margin="0,0,0,18"/>
+
+                        <!-- Thẻ trạng thái GPLX -->
+                        <Border CornerRadius="10" Padding="14,12" BorderThickness="1">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="#F0FDF4"/>
+                                    <Setter Property="BorderBrush" Value="#BBF7D0"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsGPLXConHan}" Value="False">
+                                            <Setter Property="Background" Value="#FDF2E6"/>
+                                            <Setter Property="BorderBrush" Value="#F6E2CC"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                    <materialDesign:PackIcon Kind="CardAccountDetailsOutline" Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,6,0">
+                                        <materialDesign:PackIcon.Style>
+                                            <Style TargetType="materialDesign:PackIcon">
+                                                <Setter Property="Foreground" Value="#166534"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsGPLXConHan}" Value="False">
+                                                        <Setter Property="Foreground" Value="#C16A22"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </materialDesign:PackIcon.Style>
+                                    </materialDesign:PackIcon>
+                                    <TextBlock Text="{Binding TrangThaiGPLXText}" FontSize="12.5" FontWeight="SemiBold">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="#166534"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsGPLXConHan}" Value="False">
+                                                        <Setter Property="Foreground" Value="#B45E1A"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+                                <TextBlock Text="{Binding HanGPLXHienThi, StringFormat='Hạn GPLX: {0}'}"
+                                           FontSize="12"
+                                           Foreground="#475569"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Ghi chú hướng dẫn -->
+                        
                     </StackPanel>
                 </Border>
-            </StackPanel>
-        </Border>
-    </Grid>
+
+                <!-- ==================== CỘT PHẢI: FORM THÔNG TIN ==================== -->
+                <Border Grid.Column="2"
+                        Background="White"
+                        BorderBrush="#E2E8F0"
+                        BorderThickness="1"
+                        CornerRadius="16"
+                        Padding="28"
+                        VerticalAlignment="Top">
+                    <StackPanel>
+                        <!-- Header của Card -->
+                        <Grid Margin="0,0,0,22">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Width="36" Height="36" CornerRadius="10" Background="#E8F3ED" Margin="0,0,12,0">
+                                    <materialDesign:PackIcon Kind="AccountEditOutline"
+                                                             Width="20" Height="20"
+                                                             Foreground="#166534"
+                                                             HorizontalAlignment="Center"
+                                                             VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Thông tin chi tiết khách hàng"
+                                               FontSize="16"
+                                               FontWeight="Bold"
+                                               Foreground="#0F172A"/>
+                                    <TextBlock Text="Họ tên và tên đăng nhập được cố định theo tài khoản."
+                                               FontSize="12"
+                                               Foreground="#64748B"
+                                               Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <Border Grid.Column="1"
+                                    Background="#FEF3C7"
+                                    BorderBrush="#FDE68A"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    Padding="10,5"
+                                    VerticalAlignment="Center"
+                                    Visibility="{Binding IsEditing, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="Đang chỉnh sửa"
+                                           FontSize="11.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="#B45309"/>
+                            </Border>
+                        </Grid>
+
+                        <!-- Hàng 1: Họ tên & Tên đăng nhập (chỉ đọc) -->
+                        <Grid Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Họ và tên" Style="{StaticResource ProfileLabelStyle}"/>
+                                <TextBox Text="{Binding HoTen, Mode=OneWay}"
+                                         IsReadOnly="True"
+                                         Style="{StaticResource ProfileInputStyle}"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Tên đăng nhập" Style="{StaticResource ProfileLabelStyle}"/>
+                                <TextBox Text="{Binding TenDangNhap, Mode=OneWay}"
+                                         IsReadOnly="True"
+                                         Style="{StaticResource ProfileInputStyle}"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Hàng 2: CCCD & Số điện thoại -->
+                        <Grid Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Số CCCD (12 số) *" Style="{StaticResource ProfileLabelStyle}"/>
+                                <TextBox Text="{Binding CCCD, UpdateSourceTrigger=PropertyChanged}"
+                                         MaxLength="12"
+                                         IsReadOnly="{Binding IsReadOnly}"
+                                         Style="{StaticResource ProfileInputStyle}"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Số điện thoại (10 số) *" Style="{StaticResource ProfileLabelStyle}"/>
+                                <TextBox Text="{Binding SoDienThoai, UpdateSourceTrigger=PropertyChanged}"
+                                         MaxLength="10"
+                                         IsReadOnly="{Binding IsReadOnly}"
+                                         Style="{StaticResource ProfileInputStyle}"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Hàng 3: Số GPLX & Hạn GPLX -->
+                        <Grid Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Số GPLX *" Style="{StaticResource ProfileLabelStyle}"/>
+                                <TextBox Text="{Binding GPLX, UpdateSourceTrigger=PropertyChanged}"
+                                         MaxLength="30"
+                                         IsReadOnly="{Binding IsReadOnly}"
+                                         Style="{StaticResource ProfileInputStyle}"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Hạn GPLX *" Style="{StaticResource ProfileLabelStyle}"/>
+                                <Border Height="42"
+                                        BorderBrush="#E2E8F0"
+                                        BorderThickness="1"
+                                        CornerRadius="8"
+                                        Padding="10,0">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="White"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsReadOnly}" Value="True">
+                                                    <Setter Property="Background" Value="#F1F5F9"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <DatePicker SelectedDate="{Binding HanGPLX, UpdateSourceTrigger=PropertyChanged}"
+                                                IsEnabled="{Binding IsEditing}"
+                                                BorderThickness="0"
+                                                Background="Transparent"
+                                                FontSize="13.5"
+                                                Foreground="#0F172A"
+                                                VerticalAlignment="Center"/>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Hàng 4: Địa chỉ -->
+                        <StackPanel Margin="0,0,0,20">
+                            <TextBlock Text="Địa chỉ" Style="{StaticResource ProfileLabelStyle}"/>
+                            <TextBox Text="{Binding DiaChi, UpdateSourceTrigger=PropertyChanged}"
+                                     MaxLength="250"
+                                     IsReadOnly="{Binding IsReadOnly}"
+                                     Style="{StaticResource ProfileInputStyle}"/>
+                        </StackPanel>
+
+                        <!-- Banner thông báo -->
+                        <Border CornerRadius="8"
+                                Padding="14,10"
+                                BorderThickness="1"
+                                Margin="0,0,0,20"
+                                Visibility="{Binding CoThongBao, Converter={StaticResource BoolToVis}}">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="#F0FDF4"/>
+                                    <Setter Property="BorderBrush" Value="#BBF7D0"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsThongBaoLoi}" Value="True">
+                                            <Setter Property="Background" Value="#FEE2E2"/>
+                                            <Setter Property="BorderBrush" Value="#FECACA"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,8,0">
+                                    <materialDesign:PackIcon.Style>
+                                        <Style TargetType="materialDesign:PackIcon">
+                                            <Setter Property="Kind" Value="CheckCircleOutline"/>
+                                            <Setter Property="Foreground" Value="#166534"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsThongBaoLoi}" Value="True">
+                                                    <Setter Property="Kind" Value="AlertCircleOutline"/>
+                                                    <Setter Property="Foreground" Value="#B91C1C"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </materialDesign:PackIcon.Style>
+                                </materialDesign:PackIcon>
+                                <TextBlock Text="{Binding ThongBao}" FontSize="12.5" FontWeight="Medium" TextWrapping="Wrap">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="#166534"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsThongBaoLoi}" Value="True">
+                                                    <Setter Property="Foreground" Value="#B91C1C"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Hàng nút hành động -->
+                        <Border BorderBrush="#F1F5F9" BorderThickness="0,1,0,0" Padding="0,18,0,0">
+                            <Grid>
+                                <!-- Chế độ xem: Nút Chỉnh sửa hồ sơ -->
+                                <Button HorizontalAlignment="Right"
+                                        Command="{Binding BatDauChinhSuaCommand}"
+                                        Style="{StaticResource PrimaryActionButtonStyle}"
+                                        Visibility="{Binding IsReadOnly, Converter={StaticResource BoolToVis}}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="PencilOutline" Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <TextBlock Text="Chỉnh sửa hồ sơ" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+
+                                <!-- Chế độ chỉnh sửa: Hủy + Lưu thay đổi -->
+                                <StackPanel Orientation="Horizontal"
+                                            HorizontalAlignment="Right"
+                                            Visibility="{Binding IsEditing, Converter={StaticResource BoolToVis}}">
+                                    <Button Content="Hủy"
+                                            Command="{Binding HuyChinhSuaCommand}"
+                                            Style="{StaticResource SecondaryActionButtonStyle}"
+                                            Margin="0,0,10,0"/>
+                                    <Button Command="{Binding LuuHoSoCommand}"
+                                            Style="{StaticResource PrimaryActionButtonStyle}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <materialDesign:PackIcon Kind="ContentSaveOutline" Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                            <TextBlock Text="Lưu thay đổi" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </ScrollViewer>
 </UserControl>
