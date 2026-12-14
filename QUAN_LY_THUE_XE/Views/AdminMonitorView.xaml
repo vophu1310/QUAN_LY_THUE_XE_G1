@@ -186,7 +186,6 @@
                         <DataGridTextColumn Header="TIỀN THUÊ" Binding="{Binding TienThueThucTe, StringFormat='{}{0:N0} đ'}" Width="110"/>
                         <DataGridTextColumn Header="PHỤ PHÍ" Binding="{Binding TongPhuPhi, StringFormat='{}{0:N0} đ'}" Width="100"/>
                         <DataGridTextColumn Header="THU CUỐI" Binding="{Binding SoTienThanhToanCuoi, StringFormat='{}{0:N0} đ'}" Width="115" FontWeight="Bold"/>
-                        <DataGridTextColumn Header="HOÀN CỌC" Binding="{Binding TienCocNhanXeHoanLai, StringFormat='{}{0:N0} đ'}" Width="115"/>
                         <DataGridTextColumn Header="PHƯƠNG THỨC" Binding="{Binding PhuongThucThanhToan, Converter={StaticResource VnDisplay}}" Width="115"/>
                     </DataGrid.Columns>
                 </DataGrid>

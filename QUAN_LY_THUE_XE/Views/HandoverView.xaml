@@ -187,9 +187,6 @@
                                 </StackPanel>
                             </Border>
 
-                            <TextBlock Text="Tiền cọc nhận xe thế chấp (VNĐ)" Style="{StaticResource FieldLabelStyle}"/>
-                            <TextBox Text="{Binding TienCocNhanXeGiao, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource InputBoxStyle}" Margin="0,0,0,12"/>
-
                             <Grid Margin="0,0,0,12">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
@@ -376,13 +373,9 @@
                                         <TextBlock Text="{Binding TienCocGiuChoDaTru, StringFormat='{}{0:N0} đ'}" HorizontalAlignment="Right" Foreground="#059669" FontWeight="SemiBold" FontSize="12.5"/>
                                     </Grid>
                                     <Border Height="1" Background="#BBF7D0" Margin="0,0,0,6"/>
-                                    <Grid Margin="0,0,0,4">
+                                    <Grid>
                                         <TextBlock Text="KHÁCH THANH TOÁN CUỐI:" Foreground="#0F172A" FontWeight="Bold" FontSize="14"/>
                                         <TextBlock Text="{Binding SoTienThanhToanCuoi, StringFormat='{}{0:N0} đ'}" HorizontalAlignment="Right" Foreground="#166534" FontWeight="Bold" FontSize="16"/>
-                                    </Grid>
-                                    <Grid>
-                                        <TextBlock Text="Hoàn lại tiền cọc nhận xe:" Foreground="#475569" FontSize="12"/>
-                                        <TextBlock Text="{Binding TienCocNhanXeHoanLai, StringFormat='{}{0:N0} đ'}" HorizontalAlignment="Right" Foreground="#0284C7" FontWeight="Bold" FontSize="12.5"/>
                                     </Grid>
                                 </StackPanel>
                             </Border>

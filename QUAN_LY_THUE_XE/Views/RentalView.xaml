@@ -4,15 +4,17 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:helpers="clr-namespace:QUAN_LY_THUE_XE.Helpers"
              mc:Ignorable="d" 
              d:DesignHeight="850" d:DesignWidth="1100"
              Background="#F8FAFC">
 
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisConverter"/>
+        <helpers:VietnameseDisplayConverter x:Key="VnDisplay"/>
     </UserControl.Resources>
 
-    <Grid Margin="32,24,32,24">
+    <Grid Margin="32,42,32,24">
         <Grid.RowDefinitions>
             <!-- Hàng 0: Header & Thanh chuyển Tab -->
             <RowDefinition Height="Auto"/>
@@ -139,7 +141,8 @@
                                             <TextBlock Text="{Binding KhachHangDuocChon.HoTen, FallbackValue='Chưa chọn khách hàng'}" FontWeight="Bold" FontSize="14" Foreground="#065F46"/>
                                             <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
                                                 <TextBlock Text="{Binding KhachHangDuocChon.SoDienThoai, FallbackValue='--'}" FontSize="12" Foreground="#047857"/>
-                                                <TextBlock Text=" • Thành viên thân thiết" FontSize="12" Foreground="#047857"/>
+                                                <TextBlock Text=" • CCCD: " FontSize="12" Foreground="#047857"/>
+                                                <TextBlock Text="{Binding KhachHangDuocChon.CCCD, FallbackValue='--'}" FontSize="12" Foreground="#047857"/>
                                             </StackPanel>
                                         </StackPanel>
                                         <materialDesign:PackIcon Kind="CheckCircle" Width="18" Height="18" Foreground="#059669" HorizontalAlignment="Right" VerticalAlignment="Center"/>
@@ -568,7 +571,7 @@
                                                     </Style.Triggers>
                                                 </Style>
                                             </Border.Style>
-                                            <TextBlock Text="{Binding TrangThai}" FontSize="11" FontWeight="Bold">
+                                            <TextBlock Text="{Binding TrangThai, Converter={StaticResource VnDisplay}}" FontSize="11" FontWeight="Bold">
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock">
                                                         <Setter Property="Foreground" Value="#D97706"/>

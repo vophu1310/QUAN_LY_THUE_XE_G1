@@ -7,6 +7,7 @@
     <UserControl.Resources>
         <helpers:StatusToColorConverter x:Key="StatusToColorConverter"/>
         <helpers:CurrencyConverter x:Key="CurrencyConverter"/>
+        <helpers:VietnameseDisplayConverter x:Key="VnDisplay"/>
     </UserControl.Resources>
     <Grid Background="#F4F7F5" Margin="28,22,28,20">
         <Grid.RowDefinitions>
@@ -662,7 +663,7 @@
                                                  Fill="{Binding TrangThai, Converter={StaticResource StatusToColorConverter}}"
                                                  VerticalAlignment="Center"
                                                  Margin="0,0,7,0"/>
-                                        <TextBlock Text="{Binding TrangThai}"
+                                        <TextBlock Text="{Binding TrangThai, Converter={StaticResource VnDisplay}}"
                                                    Foreground="{Binding TrangThai, Converter={StaticResource StatusToColorConverter}}"
                                                    FontWeight="SemiBold"
                                                    FontSize="11.5"

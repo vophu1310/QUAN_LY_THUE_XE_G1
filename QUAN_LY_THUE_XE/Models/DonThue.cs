@@ -34,8 +34,8 @@ namespace QUAN_LY_THUE_XE.Models
         // Tiền cọc giữ chỗ mặc định 30%
         public decimal TienCocGiuCho { get; set; }
 
-        // Tiền cọc nhận xe thế chấp mặc định 15.000.000đ
-        public decimal TienCocNhanXe { get; set; } = 15000000m;
+        // Tiền cọc nhận xe thế chấp (không áp dụng, mặc định 0đ)
+        public decimal TienCocNhanXe { get; set; } = 0m;
 
         // Cơ chế Soft Lock giữ chỗ 30 phút
         public DateTime? HanGiuCho { get; set; }

@@ -14,6 +14,7 @@
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
         <helpers:CurrencyConverter x:Key="CurrencyConverter"/>
         <helpers:StatusToColorConverter x:Key="StatusToColorConverter"/>
+        <helpers:VietnameseDisplayConverter x:Key="VnDisplay"/>
 
         <!-- Style đổi màu Badge trạng thái hồ sơ khách hàng theo DataTrigger -->
         <Style x:Key="CustomerBadgeBorderStyle" TargetType="Border">
@@ -76,7 +77,7 @@
         </Style>
     </UserControl.Resources>
 
-    <Grid Margin="28,24,28,24">
+    <Grid Margin="28,38,28,24">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -164,7 +165,7 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <TextBlock Grid.Row="0" Text="Danh sách đơn đang chờ duyệt (ChoDuyet)"
+                    <TextBlock Grid.Row="0" Text="Danh sách đơn đang chờ duyệt"
                                FontSize="14.5" FontWeight="Bold" Foreground="#0F172A" Margin="0,0,0,12"/>
 
                     <DataGrid Grid.Row="1"
@@ -402,7 +403,7 @@
                                     <DataGridTemplateColumn Header="Trạng thái" Width="*">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
-                                                <TextBlock Text="{Binding TrangThai}"
+                                                <TextBlock Text="{Binding TrangThai, Converter={StaticResource VnDisplay}}"
                                                            Foreground="{Binding TrangThai, Converter={StaticResource StatusToColorConverter}}"
                                                            FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0"/>
                                             </DataTemplate>

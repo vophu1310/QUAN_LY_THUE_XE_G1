@@ -363,7 +363,7 @@ namespace QUAN_LY_THUE_XE.ViewModels
                 var donDb = await context.DonThues.FirstOrDefaultAsync(d => d.MaDon == don.MaDon);
                 if (donDb == null || donDb.TrangThai != "ChoDuyet")
                 {
-                    ThongBaoLoi = $"Đơn #{don.MaDon} không còn ở trạng thái 'ChoDuyet'. Danh sách sẽ được làm mới.";
+                    ThongBaoLoi = $"Đơn #{don.MaDon} không còn ở trạng thái 'Chờ duyệt'. Danh sách sẽ được làm mới.";
                     await TaiDanhSachChoDuyetAsync();
                     return;
                 }
@@ -379,7 +379,7 @@ namespace QUAN_LY_THUE_XE.ViewModels
                     $"DonThue #{donDb.MaDon}",
                     $"Duyệt đơn đặt xe {don.Xe?.BienSo} cho khách {don.KhachHang?.HoTen}, chuyển sang ChoCoc (hạn giữ chỗ đến {donDb.HanGiuCho:HH:mm dd/MM/yyyy}).");
 
-                ThongBao = $"Đã duyệt đơn #{donDb.MaDon} thành công! Đơn chuyển sang 'ChoCoc' với thời hạn giữ chỗ 30 phút.";
+                ThongBao = $"Đã duyệt đơn #{donDb.MaDon} thành công! Đơn chuyển sang 'Chờ cọc' với thời hạn giữ chỗ 30 phút.";
                 await TaiDanhSachChoDuyetAsync();
             }
             catch (Exception ex)
@@ -428,7 +428,7 @@ namespace QUAN_LY_THUE_XE.ViewModels
                 var donDb = await context.DonThues.FirstOrDefaultAsync(d => d.MaDon == don.MaDon);
                 if (donDb == null || donDb.TrangThai != "ChoDuyet")
                 {
-                    ThongBaoLoi = $"Đơn #{don.MaDon} không còn ở trạng thái 'ChoDuyet'. Danh sách sẽ được làm mới.";
+                    ThongBaoLoi = $"Đơn #{don.MaDon} không còn ở trạng thái 'Chờ duyệt'. Danh sách sẽ được làm mới.";
                     await TaiDanhSachChoDuyetAsync();
                     return;
                 }
@@ -444,7 +444,7 @@ namespace QUAN_LY_THUE_XE.ViewModels
                     $"DonThue #{donDb.MaDon}",
                     $"Từ chối đơn #{donDb.MaDon} của khách {don.KhachHang?.HoTen}. Lý do: {donDb.LyDoHuyHoacTuChoi}");
 
-                ThongBao = $"Đã từ chối đơn #{donDb.MaDon} (trạng thái 'DaHuy').";
+                ThongBao = $"Đã từ chối đơn #{donDb.MaDon} (trạng thái 'Đã hủy').";
                 LyDoTuChoi = string.Empty;
                 await TaiDanhSachChoDuyetAsync();
             }

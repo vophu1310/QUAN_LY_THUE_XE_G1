@@ -21,7 +21,7 @@ namespace QUAN_LY_THUE_XE.ViewModels
         private const decimal DonGiaThieuXangMoiPhanTram = 15000m; // 15.000đ / 1% xăng thiếu
 
         public string TieuDe => "Biên bản Giao / Nhận xe & Quyết toán";
-        public string MoTa => "Thu tiền cọc nhận xe, ghi nhận ODO & mức xăng, tính phụ phí phát sinh, xuất hóa đơn và in PDF.";
+        public string MoTa => "Ghi nhận ODO & mức xăng khi giao/nhận xe, tính phụ phí phát sinh, xuất hóa đơn và in PDF.";
 
         // ============================================================
         // 1. QUẢN LÝ TAB (0: Giao xe, 1: Nhận xe & Quyết toán, 2: Lịch sử biên bản)
@@ -87,7 +87,6 @@ namespace QUAN_LY_THUE_XE.ViewModels
                     {
                         SoKmGiao = value.Xe?.SoKmHienTai ?? 0;
                         MucXangGiao = 100;
-                        TienCocNhanXeGiao = value.TienCocNhanXe > 0 ? value.TienCocNhanXe : 15000000m;
                         TinhTrangNgoaiThatGiao = "Xe sạch sẽ, ngoại thất nguyên vẹn, đủ giấy tờ & phụ kiện";
                         GhiChuGiao = string.Empty;
                     }
@@ -109,13 +108,6 @@ namespace QUAN_LY_THUE_XE.ViewModels
         {
             get => _mucXangGiao;
             set => SetProperty(ref _mucXangGiao, value);
-        }
-
-        private decimal _tienCocNhanXeGiao = 15000000m;
-        public decimal TienCocNhanXeGiao
-        {
-            get => _tienCocNhanXeGiao;
-            set => SetProperty(ref _tienCocNhanXeGiao, value);
         }
 
         private string _tinhTrangNgoaiThatGiao = string.Empty;
@@ -239,7 +231,6 @@ namespace QUAN_LY_THUE_XE.ViewModels
         public decimal TongPhuPhi => DanhSachPhuPhiTam.Sum(p => p.SoTien);
         public decimal TienCocGiuChoDaTru => DonChonNhan?.TienCocGiuCho ?? 0m;
         public decimal SoTienThanhToanCuoi => Math.Max(0m, TienThueThucTe + TongPhuPhi - TienCocGiuChoDaTru);
-        public decimal TienCocNhanXeHoanLai => DonChonNhan?.TienCocNhanXe ?? 0m;
 
         // ============================================================
         // 6. COMMANDS
@@ -366,7 +357,6 @@ namespace QUAN_LY_THUE_XE.ViewModels
             OnPropertyChanged(nameof(TongPhuPhi));
             OnPropertyChanged(nameof(TienCocGiuChoDaTru));
             OnPropertyChanged(nameof(SoTienThanhToanCuoi));
-            OnPropertyChanged(nameof(TienCocNhanXeHoanLai));
         }
 
         private void ThucHienGiaoXe()
@@ -388,17 +378,10 @@ namespace QUAN_LY_THUE_XE.ViewModels
                 return;
             }
 
-            if (TienCocNhanXeGiao < 0)
-            {
-                ThongBaoLoi = "Tiền cọc nhận xe không được âm.";
-                return;
-            }
-
             var confirm = MessageBox.Show(
                 $"Xác nhận lập Biên bản GIAO XE cho đơn #{DonChonGiao.MaDon}?\n\n" +
                 $"• Khách hàng: {DonChonGiao.KhachHang?.HoTen}\n" +
                 $"• Xe: {DonChonGiao.Xe?.TenXe} ({DonChonGiao.Xe?.BienSo})\n" +
-                $"• Tiền cọc nhận xe đã thu: {TienCocNhanXeGiao:N0} đ\n" +
                 $"• ODO lúc giao: {SoKmGiao:N0} km | Mức xăng: {MucXangGiao}%",
                 "Xác nhận Giao xe",
                 MessageBoxButton.YesNo,
@@ -415,7 +398,7 @@ namespace QUAN_LY_THUE_XE.ViewModels
                 if (don == null || don.TrangThai != "DaCoc")
                 {
                     transaction.Rollback();
-                    ThongBaoLoi = "Đơn hàng không còn ở trạng thái 'DaCoc'. Vui lòng làm mới danh sách.";
+                    ThongBaoLoi = "Đơn hàng không còn ở trạng thái 'Đã cọc'. Vui lòng làm mới danh sách.";
                     LoadDuLieu();
                     return;
                 }
@@ -435,7 +418,7 @@ namespace QUAN_LY_THUE_XE.ViewModels
                 context.BienBanGiaoNhans.Add(bienBan);
 
                 don.TrangThai = "DangThue";
-                don.TienCocNhanXe = TienCocNhanXeGiao;
+                don.TienCocNhanXe = 0m;
 
                 if (don.Xe != null)
                 {
@@ -449,9 +432,9 @@ namespace QUAN_LY_THUE_XE.ViewModels
                 LogService.GhiNhatKy(
                     "GiaoXe",
                     $"DonThue #{don.MaDon}",
-                    $"Lập biên bản giao xe {don.Xe?.BienSo}, ODO={SoKmGiao} km, xăng={MucXangGiao}%, cọc nhận xe={TienCocNhanXeGiao:N0}đ");
+                    $"Lập biên bản giao xe {don.Xe?.BienSo}, ODO={SoKmGiao} km, xăng={MucXangGiao}%");
 
-                ThongBao = $"✅ Đã lập Biên bản Giao xe cho đơn #{don.MaDon}. Xe đã chuyển sang trạng thái 'DangThue'.";
+                ThongBao = $"✅ Đã lập Biên bản Giao xe cho đơn #{don.MaDon}. Xe đã chuyển sang trạng thái 'Đang thuê'.";
                 LoadDuLieu();
             }
             catch (Exception ex)
@@ -570,8 +553,7 @@ namespace QUAN_LY_THUE_XE.ViewModels
                 $"• Xe: {DonChonNhan.Xe?.TenXe} ({DonChonNhan.Xe?.BienSo})\n" +
                 $"• ODO trả xe: {SoKmNhan:N0} km (đã đi {SoKmDaDi:N0} km)\n" +
                 $"• Tổng phụ phí: {TongPhuPhi:N0} đ\n" +
-                $"• Khách cần thanh toán cuối: {SoTienThanhToanCuoi:N0} đ ({PhuongThucThanhToan})\n" +
-                $"• Hoàn lại tiền cọc nhận xe: {TienCocNhanXeHoanLai:N0} đ",
+                $"• Khách cần thanh toán cuối: {SoTienThanhToanCuoi:N0} đ ({PhuongThucThanhToan})",
                 "Xác nhận Nhận xe & Quyết toán",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
@@ -587,7 +569,7 @@ namespace QUAN_LY_THUE_XE.ViewModels
                 if (don == null || don.TrangThai != "DangThue")
                 {
                     transaction.Rollback();
-                    ThongBaoLoi = "Đơn hàng không còn ở trạng thái 'DangThue'. Vui lòng làm mới danh sách.";
+                    ThongBaoLoi = "Đơn hàng không còn ở trạng thái 'Đang thuê'. Vui lòng làm mới danh sách.";
                     LoadDuLieu();
                     return;
                 }
@@ -630,7 +612,7 @@ namespace QUAN_LY_THUE_XE.ViewModels
                         TongPhuPhi = TongPhuPhi,
                         TienCocGiuChoDaTru = TienCocGiuChoDaTru,
                         SoTienThanhToanCuoi = SoTienThanhToanCuoi,
-                        TienCocNhanXeHoanLai = TienCocNhanXeHoanLai,
+                        TienCocNhanXeHoanLai = 0m,
                         PhuongThucThanhToan = PhuongThucThanhToan
                     });
                 }
@@ -649,9 +631,9 @@ namespace QUAN_LY_THUE_XE.ViewModels
                 LogService.GhiNhatKy(
                     "NhanXeQuyetToan",
                     $"DonThue #{don.MaDon}",
-                    $"Hoàn tất nhận xe {don.Xe?.BienSo}, ODO={SoKmNhan} km, phụ phí={TongPhuPhi:N0}đ, thu cuối={SoTienThanhToanCuoi:N0}đ, hoàn cọc={TienCocNhanXeHoanLai:N0}đ");
+                    $"Hoàn tất nhận xe {don.Xe?.BienSo}, ODO={SoKmNhan} km, phụ phí={TongPhuPhi:N0}đ, thu cuối={SoTienThanhToanCuoi:N0}đ");
 
-                ThongBao = $"✅ Đã hoàn tất Nhận xe & Xuất Hóa đơn cho đơn #{don.MaDon}! Xe {don.Xe?.BienSo} đã quay lại 'SanSang' với ODO {SoKmNhan:N0} km.";
+                ThongBao = $"✅ Đã hoàn tất Nhận xe & Xuất Hóa đơn cho đơn #{don.MaDon}! Xe {don.Xe?.BienSo} đã quay lại 'Sẵn sàng' với ODO {SoKmNhan:N0} km.";
                 LoadDuLieu();
             }
             catch (Exception ex)
@@ -723,8 +705,7 @@ namespace QUAN_LY_THUE_XE.ViewModels
                     $"  • Tiền thuê dự kiến (gồm VAT): {TienThueThucTe:N0} đ\n" +
                     $"  • Tổng phụ phí phát sinh:      + {TongPhuPhi:N0} đ\n" +
                     $"  • Tiền cọc giữ chỗ đã trừ:     - {TienCocGiuChoDaTru:N0} đ\n" +
-                    $"  • SỐ TIỀN THANH TOÁN CUỐI:     {SoTienThanhToanCuoi:N0} đ ({PhuongThucThanhToan})\n" +
-                    $"  • Tiền cọc nhận xe hoàn lại:   {TienCocNhanXeHoanLai:N0} đ"))
+                    $"  • SỐ TIỀN THANH TOÁN CUỐI:     {SoTienThanhToanCuoi:N0} đ ({PhuongThucThanhToan})"))
                 {
                     FontWeight = FontWeights.SemiBold,
                     LineHeight = 22,

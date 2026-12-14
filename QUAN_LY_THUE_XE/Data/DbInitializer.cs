@@ -57,7 +57,7 @@ namespace QUAN_LY_THUE_XE.Data
                         new KhachHang
                         {
                             MaTK = tkKhach1?.MaTK,
-                            HoTen = "Võ Nguyễn Thế Phú",
+                            HoTen = "Nguyễn Văn A",
                             CCCD = "079201001234",
                             SoDienThoai = "0901234567",
                             GPLX = "790123456789",
@@ -92,6 +92,13 @@ namespace QUAN_LY_THUE_XE.Data
                 }
                 else
                 {
+                    // Cập nhật tên khách hàng mặc định của tài khoản khach1 sang Nguyễn Văn A trên DB đã tạo sẵn
+                    var khMacDinh = context.KhachHangs.FirstOrDefault(k => k.CCCD == "079201001234");
+                    if (khMacDinh != null && (khMacDinh.HoTen == "Nguyễn Minh Anh" || khMacDinh.HoTen == "Võ Nguyễn Thế Phú"))
+                    {
+                        khMacDinh.HoTen = "Nguyễn Văn A";
+                    }
+
                     // Đảm bảo trên DB đã tạo sẵn vẫn có đủ nhãn [CANH_BAO] và [BLACKLIST] để test màn hình Duyệt đơn
                     var khCanhBao = context.KhachHangs.FirstOrDefault(k => k.CCCD == "079198005678");
                     if (khCanhBao != null && !khCanhBao.GhiChu.Contains("[CANH_BAO]", StringComparison.OrdinalIgnoreCase))
@@ -237,7 +244,7 @@ namespace QUAN_LY_THUE_XE.Data
                                     TienThueDuKien = 2640000m,
                                     TienVAT = 240000m,
                                     TienCocGiuCho = 792000m,
-                                    TienCocNhanXe = 15000000m,
+                                    TienCocNhanXe = 0m,
                                     TrangThai = "HoanThanh",
                                     NgayTao = now.AddDays(-26)
                                 },
@@ -252,7 +259,7 @@ namespace QUAN_LY_THUE_XE.Data
                                     TienThueDuKien = 1650000m,
                                     TienVAT = 150000m,
                                     TienCocGiuCho = 495000m,
-                                    TienCocNhanXe = 15000000m,
+                                    TienCocNhanXe = 0m,
                                     TrangThai = "HoanThanh",
                                     NgayTao = now.AddDays(-19)
                                 },
@@ -267,7 +274,7 @@ namespace QUAN_LY_THUE_XE.Data
                                     TienThueDuKien = 2090000m,
                                     TienVAT = 190000m,
                                     TienCocGiuCho = 627000m,
-                                    TienCocNhanXe = 15000000m,
+                                    TienCocNhanXe = 0m,
                                     TrangThai = "DaHuy",
                                     LyDoHuyHoacTuChoi = "Vi phạm quy định bàn giao và gây trầy xước xe.",
                                     NgayTao = now.AddDays(-15)
@@ -288,7 +295,7 @@ namespace QUAN_LY_THUE_XE.Data
                                 TienThueDuKien = 2640000m,
                                 TienVAT = 240000m,
                                 TienCocGiuCho = 792000m,
-                                TienCocNhanXe = 15000000m,
+                                TienCocNhanXe = 0m,
                                 HanGiuCho = now.AddMinutes(30),
                                 TrangThai = "ChoDuyet",
                                 NgayTao = now.AddMinutes(-5)
@@ -304,7 +311,7 @@ namespace QUAN_LY_THUE_XE.Data
                                 TienThueDuKien = 1650000m,
                                 TienVAT = 150000m,
                                 TienCocGiuCho = 495000m,
-                                TienCocNhanXe = 15000000m,
+                                TienCocNhanXe = 0m,
                                 HanGiuCho = now.AddMinutes(30),
                                 TrangThai = "ChoDuyet",
                                 NgayTao = now.AddMinutes(-3)
@@ -320,7 +327,7 @@ namespace QUAN_LY_THUE_XE.Data
                                 TienThueDuKien = 3135000m,
                                 TienVAT = 285000m,
                                 TienCocGiuCho = 940500m,
-                                TienCocNhanXe = 15000000m,
+                                TienCocNhanXe = 0m,
                                 HanGiuCho = now.AddMinutes(30),
                                 TrangThai = "ChoDuyet",
                                 NgayTao = now.AddMinutes(-1)

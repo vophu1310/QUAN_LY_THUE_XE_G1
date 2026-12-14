@@ -23,7 +23,7 @@ namespace QUAN_LY_THUE_XE.ViewModels
     /// </summary>
     public class CustomerBookingViewModel : BaseViewModel
     {
-        private const decimal TienCocNhanXeMacDinh = 15000000m;
+        private const decimal TienCocNhanXeMacDinh = 0m;
 
         private List<Xe> _danhSachXeGocTheoNgay = new();
 
@@ -679,8 +679,7 @@ namespace QUAN_LY_THUE_XE.ViewModels
                         $"✅ {thongBao}\n\n" +
                         $"• Phương tiện: {tenXeDat} ({bienSoDat})\n" +
                         $"• Thời gian: {NgayNhan:dd/MM/yyyy} → {NgayTra:dd/MM/yyyy} ({SoNgayThue} ngày)\n" +
-                        $"• Cọc giữ chỗ (30%): {TienCocGiuCho:N0} đ (quét VietQR sau khi nhân viên duyệt)\n" +
-                        $"• Cọc nhận xe thế chấp: {TienCocNhanXe:N0} đ (đóng khi nhận xe)\n\n" +
+                        $"• Cọc giữ chỗ (30%): {TienCocGiuCho:N0} đ (quét VietQR sau khi nhân viên duyệt)\n\n" +
                         "Vui lòng theo dõi trạng thái duyệt đơn tại tab 'Đơn của tôi'.",
                         $"Đặt xe thành công - Đơn #{maDon}",
                         MessageBoxButton.OK,

@@ -539,7 +539,7 @@ namespace QUAN_LY_THUE_XE.Services
                     TienThueDuKien = tongTienThue + tienVAT,
                     TienVAT = tienVAT,
                     TienCocGiuCho = tienCocGiuCho,
-                    TienCocNhanXe = 15000000m,
+                    TienCocNhanXe = 0m,
                     HanGiuCho = isDatOnline ? now.AddMinutes(ThoiGianGiuChoPhut) : null,
                     TrangThai = isDatOnline ? "ChoDuyet" : "DangThue",
                     MaNhanVienDuyet = isDatOnline ? null : UserSession.CurrentTaiKhoan?.MaTK
@@ -661,7 +661,7 @@ namespace QUAN_LY_THUE_XE.Services
                     TienThueDuKien = tongTienThue + tienVAT,
                     TienVAT = tienVAT,
                     TienCocGiuCho = tienCocGiuCho,
-                    TienCocNhanXe = 15000000m,
+                    TienCocNhanXe = 0m,
                     TrangThai = "DangThue",
                     MaNhanVienDuyet = UserSession.CurrentTaiKhoan?.MaTK
                 };

@@ -369,7 +369,7 @@ namespace QUAN_LY_THUE_XE.ViewModels
                     bool thanhCong = _rentalService.XacNhanTraXe(donThue.MaDon);
                     if (thanhCong)
                     {
-                        MessageBox.Show("✅ Đã hoàn tất thủ tục trả xe!\nChiếc xe đã quay lại trạng thái 'SanSang' cho thuê.",
+                        MessageBox.Show("✅ Đã hoàn tất thủ tục trả xe!\nChiếc xe đã quay lại trạng thái 'Sẵn sàng' cho thuê.",
                             "Thành công", MessageBoxButton.OK, MessageBoxImage.Information);
                         LoadDuLieu();
                     }

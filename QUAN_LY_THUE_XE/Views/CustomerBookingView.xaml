@@ -552,7 +552,7 @@
                                                        FontSize="14.5" FontWeight="Bold" Foreground="#132E24" HorizontalAlignment="Right"/>
                                         </Grid>
 
-                                        <Border Background="#EAF3EE" CornerRadius="7" Padding="9,6" Margin="0,0,0,5">
+                                        <Border Background="#EAF3EE" CornerRadius="7" Padding="9,6">
                                             <Grid>
                                                 <StackPanel>
                                                     <TextBlock Text="Cọc giữ chỗ (30%)" FontSize="11.5" FontWeight="Bold" Foreground="#1E604A"/>
@@ -560,18 +560,6 @@
                                                 </StackPanel>
                                                 <TextBlock Text="{Binding TienCocGiuCho, StringFormat='{}{0:N0} đ'}"
                                                            FontSize="13" FontWeight="Bold" Foreground="#1E604A"
-                                                           HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                                            </Grid>
-                                        </Border>
-
-                                        <Border Background="#FFFBEB" CornerRadius="7" Padding="9,6">
-                                            <Grid>
-                                                <StackPanel>
-                                                    <TextBlock Text="Cọc nhận xe thế chấp" FontSize="11.5" FontWeight="Bold" Foreground="#92400E"/>
-                                                    <TextBlock Text="Đóng khi nhận xe, hoàn lại lúc trả xe" FontSize="10" Foreground="#B45309"/>
-                                                </StackPanel>
-                                                <TextBlock Text="{Binding TienCocNhanXe, StringFormat='{}{0:N0} đ'}"
-                                                           FontSize="13" FontWeight="Bold" Foreground="#92400E"
                                                            HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                             </Grid>
                                         </Border>
