@@ -30,7 +30,7 @@
         <!-- Style TextBox hỗ trợ viền đỏ khi Tag="Error" -->
         <Style x:Key="FormInputStyle" TargetType="TextBox">
             <Setter Property="Height" Value="36"/>
-            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="Padding" Value="0"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="Foreground" Value="#0F172A"/>
@@ -45,18 +45,23 @@
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="8">
+                                CornerRadius="8"
+                                Padding="10,0">
                             <Grid>
                                 <TextBlock x:Name="PlaceholderText"
                                            Text="{Binding Path=(views:InputPlaceholder.Text), RelativeSource={RelativeSource TemplatedParent}}"
                                            Foreground="#94A3B8"
                                            FontSize="12"
-                                           Margin="12,0,10,0"
+                                           Margin="3,0,0,0"
                                            VerticalAlignment="Center"
                                            TextTrimming="CharacterEllipsis"
                                            IsHitTestVisible="False"
                                            Visibility="Collapsed"/>
-                                <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+                                <ScrollViewer x:Name="PART_ContentHost"
+                                              Margin="0"
+                                              Padding="0"
+                                              VerticalAlignment="Center"
+                                              Focusable="False"/>
                             </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -163,7 +168,8 @@
                                               FontSize="13" Foreground="#0F172A" Background="Transparent"
                                               BorderThickness="0" VerticalContentAlignment="Center" Padding="8,0"
                                               LostFocus="CbHangXe_LostFocus"
-                                              SelectionChanged="CbHangXe_SelectionChanged">
+                                              SelectionChanged="CbHangXe_SelectionChanged"
+                                              TextBoxBase.TextChanged="CbHangXe_TextChanged">
                                         <ComboBoxItem Content="Toyota"/>
                                         <ComboBoxItem Content="Mazda"/>
                                         <ComboBoxItem Content="VinFast"/>

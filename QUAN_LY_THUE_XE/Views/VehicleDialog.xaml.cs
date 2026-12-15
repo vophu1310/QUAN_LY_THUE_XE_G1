@@ -196,6 +196,8 @@ namespace QUAN_LY_THUE_XE.Views
         // - Chỉ báo lỗi khi người dùng đã nhập thiếu / sai rồi rời ô, hoặc khi bấm Lưu.
         // ============================================================
 
+        private const string LoiSaiDinhDang = "Nhập sai định dạng, vui lòng nhập lại";
+
         private bool ValidateBienSo(bool checkDuplicate = true, bool batBuocNhap = false)
         {
             string raw = (tbBienSo.Text ?? string.Empty).Trim().ToUpperInvariant();
@@ -207,13 +209,13 @@ namespace QUAN_LY_THUE_XE.Views
                     return true;
                 }
 
-                DatLoiO(tbBienSo, errBienSo, "Nhập sai định dạng, vui lòng nhập lại, ví dụ: 71AH-036.11.");
+                DatLoiO(tbBienSo, errBienSo, "Vui lòng nhập biển số xe");
                 return false;
             }
 
             if (!VehicleService.BienSoHopLe(raw))
             {
-                DatLoiO(tbBienSo, errBienSo, "Nhập sai định dạng, vui lòng nhập lại, ví dụ: 71AH-036.11.");
+                DatLoiO(tbBienSo, errBienSo, LoiSaiDinhDang);
                 return false;
             }
 
@@ -238,13 +240,13 @@ namespace QUAN_LY_THUE_XE.Views
                     return true;
                 }
 
-                DatLoiHangXe("Nhập sai định dạng, vui lòng nhập lại, ví dụ: Toyota.");
+                DatLoiHangXe("Vui lòng nhập hãng xe");
                 return false;
             }
 
             if (raw.Length < 2)
             {
-                DatLoiHangXe("Nhập sai định dạng, vui lòng nhập lại, ví dụ: Toyota.");
+                DatLoiHangXe(LoiSaiDinhDang);
                 return false;
             }
 
@@ -263,13 +265,13 @@ namespace QUAN_LY_THUE_XE.Views
                     return true;
                 }
 
-                DatLoiO(tbTenXe, errTenXe, "Nhập sai định dạng, vui lòng nhập lại, ví dụ: Toyota Vios 1.5G.");
+                DatLoiO(tbTenXe, errTenXe, "Vui lòng nhập tên xe / phiên bản");
                 return false;
             }
 
             if (ten.Length < 2)
             {
-                DatLoiO(tbTenXe, errTenXe, "Nhập sai định dạng, vui lòng nhập lại, ví dụ: Toyota Vios 1.5G.");
+                DatLoiO(tbTenXe, errTenXe, LoiSaiDinhDang);
                 return false;
             }
 
@@ -291,19 +293,13 @@ namespace QUAN_LY_THUE_XE.Views
                     return true;
                 }
 
-                DatLoiO(tbNamSanXuat, errNamSanXuat, $"Năm sản xuất phải lớn hơn 0 (từ 1990 đến {maxYear}), vui lòng nhập lại, ví dụ: 2024.");
+                DatLoiO(tbNamSanXuat, errNamSanXuat, "Vui lòng nhập năm sản xuất");
                 return false;
             }
 
-            if (raw.Contains('-'))
+            if (raw.Contains('-') || !RegexSoNguyen.IsMatch(raw) || !int.TryParse(raw, out namSanXuat) || namSanXuat < 1990 || namSanXuat > maxYear)
             {
-                DatLoiO(tbNamSanXuat, errNamSanXuat, "Năm sản xuất không được là số âm, vui lòng nhập lại, ví dụ: 2024.");
-                return false;
-            }
-
-            if (!RegexSoNguyen.IsMatch(raw) || !int.TryParse(raw, out namSanXuat) || namSanXuat < 1990 || namSanXuat > maxYear)
-            {
-                DatLoiO(tbNamSanXuat, errNamSanXuat, $"Năm sản xuất phải lớn hơn 0 (từ 1990 đến {maxYear}), vui lòng nhập lại, ví dụ: 2024.");
+                DatLoiO(tbNamSanXuat, errNamSanXuat, LoiSaiDinhDang);
                 return false;
             }
 
@@ -324,19 +320,13 @@ namespace QUAN_LY_THUE_XE.Views
                     return true;
                 }
 
-                DatLoiO(tbSoChoNgoi, errSoChoNgoi, "Số chỗ ngồi phải lớn hơn 0 (từ 2 đến 50 chỗ), vui lòng nhập lại, ví dụ: 5.");
+                DatLoiO(tbSoChoNgoi, errSoChoNgoi, "Vui lòng nhập số chỗ ngồi");
                 return false;
             }
 
-            if (raw.Contains('-'))
+            if (raw.Contains('-') || !RegexSoNguyen.IsMatch(raw) || !int.TryParse(raw, out soChoNgoi) || soChoNgoi < 2 || soChoNgoi > 50)
             {
-                DatLoiO(tbSoChoNgoi, errSoChoNgoi, "Số chỗ ngồi không được là số âm, vui lòng nhập lại, ví dụ: 5.");
-                return false;
-            }
-
-            if (!RegexSoNguyen.IsMatch(raw) || !int.TryParse(raw, out soChoNgoi) || soChoNgoi < 2 || soChoNgoi > 50)
-            {
-                DatLoiO(tbSoChoNgoi, errSoChoNgoi, "Số chỗ ngồi phải lớn hơn 0 (từ 2 đến 50 chỗ), vui lòng nhập lại, ví dụ: 5.");
+                DatLoiO(tbSoChoNgoi, errSoChoNgoi, LoiSaiDinhDang);
                 return false;
             }
 
@@ -354,22 +344,16 @@ namespace QUAN_LY_THUE_XE.Views
                 return true;
             }
 
-            if (raw.Contains('-'))
+            if (raw.Contains('-') || !RegexSoCoPhanCach.IsMatch(raw))
             {
-                DatLoiO(tbSoKm, errSoKm, "Số km không được là số âm, vui lòng nhập lại, ví dụ: 15000.");
-                return false;
-            }
-
-            if (!RegexSoCoPhanCach.IsMatch(raw))
-            {
-                DatLoiO(tbSoKm, errSoKm, "Số km phải là số không âm, vui lòng nhập lại, ví dụ: 15000.");
+                DatLoiO(tbSoKm, errSoKm, LoiSaiDinhDang);
                 return false;
             }
 
             string clean = raw.Replace(",", "").Replace(".", "");
             if (!int.TryParse(clean, out soKm) || soKm < 0)
             {
-                DatLoiO(tbSoKm, errSoKm, "Số km không được là số âm, vui lòng nhập lại, ví dụ: 15000.");
+                DatLoiO(tbSoKm, errSoKm, LoiSaiDinhDang);
                 return false;
             }
 
@@ -390,19 +374,13 @@ namespace QUAN_LY_THUE_XE.Views
                     return true;
                 }
 
-                DatLoiO(tbMaLuc, errMaLuc, "Mã lực phải lớn hơn 0 (từ 30 đến 2000 HP), vui lòng nhập lại, ví dụ: 156.");
+                DatLoiO(tbMaLuc, errMaLuc, "Vui lòng nhập mã lực (HP)");
                 return false;
             }
 
-            if (raw.Contains('-'))
+            if (raw.Contains('-') || !RegexSoNguyen.IsMatch(raw) || !int.TryParse(raw, out maLuc) || maLuc < 30 || maLuc > 2000)
             {
-                DatLoiO(tbMaLuc, errMaLuc, "Mã lực không được là số âm, vui lòng nhập lại, ví dụ: 156.");
-                return false;
-            }
-
-            if (!RegexSoNguyen.IsMatch(raw) || !int.TryParse(raw, out maLuc) || maLuc < 30 || maLuc > 2000)
-            {
-                DatLoiO(tbMaLuc, errMaLuc, "Mã lực phải lớn hơn 0 (từ 30 đến 2000 HP), vui lòng nhập lại, ví dụ: 156.");
+                DatLoiO(tbMaLuc, errMaLuc, LoiSaiDinhDang);
                 return false;
             }
 
@@ -435,9 +413,9 @@ namespace QUAN_LY_THUE_XE.Views
             }
 
             string loaiNhienLieu = LayLoaiNhienLieuDangChon();
-            if (!VehicleService.ThuChuanHoaDungTich(tbDungTich.Text, loaiNhienLieu, out dungTichChuan, out string loi))
+            if (!VehicleService.ThuChuanHoaDungTich(tbDungTich.Text, loaiNhienLieu, out dungTichChuan, out _))
             {
-                DatLoiO(tbDungTich, errDungTich, loi);
+                DatLoiO(tbDungTich, errDungTich, LoiSaiDinhDang);
                 return false;
             }
 
@@ -463,19 +441,13 @@ namespace QUAN_LY_THUE_XE.Views
                     return true;
                 }
 
-                DatLoiO(tbGioiHanKm, errGioiHanKm, "Giới hạn km/ngày phải lớn hơn 0 (từ 50 đến 2000 km), vui lòng nhập lại, ví dụ: 300.");
+                DatLoiO(tbGioiHanKm, errGioiHanKm, "Vui lòng nhập giới hạn km/ngày");
                 return false;
             }
 
-            if (raw.Contains('-'))
+            if (raw.Contains('-') || !RegexSoNguyen.IsMatch(raw) || !int.TryParse(raw, out gioiHanKm) || gioiHanKm < 50 || gioiHanKm > 2000)
             {
-                DatLoiO(tbGioiHanKm, errGioiHanKm, "Giới hạn km/ngày không được là số âm, vui lòng nhập lại, ví dụ: 300.");
-                return false;
-            }
-
-            if (!RegexSoNguyen.IsMatch(raw) || !int.TryParse(raw, out gioiHanKm) || gioiHanKm < 50 || gioiHanKm > 2000)
-            {
-                DatLoiO(tbGioiHanKm, errGioiHanKm, "Giới hạn km/ngày phải lớn hơn 0 (từ 50 đến 2000 km), vui lòng nhập lại, ví dụ: 300.");
+                DatLoiO(tbGioiHanKm, errGioiHanKm, LoiSaiDinhDang);
                 return false;
             }
 
@@ -496,26 +468,20 @@ namespace QUAN_LY_THUE_XE.Views
                     return true;
                 }
 
-                DatLoiO(tbGiaThueNgay, errGiaThueNgay, "Giá thuê phải lớn hơn 0 (tối thiểu 50.000đ), vui lòng nhập lại, ví dụ: 1200000.");
+                DatLoiO(tbGiaThueNgay, errGiaThueNgay, "Vui lòng nhập giá thuê/ngày");
                 return false;
             }
 
-            if (raw.Contains('-'))
+            if (raw.Contains('-') || !RegexSoCoPhanCach.IsMatch(raw))
             {
-                DatLoiO(tbGiaThueNgay, errGiaThueNgay, "Giá thuê không được là số âm, vui lòng nhập lại, ví dụ: 1200000.");
-                return false;
-            }
-
-            if (!RegexSoCoPhanCach.IsMatch(raw))
-            {
-                DatLoiO(tbGiaThueNgay, errGiaThueNgay, "Giá thuê phải lớn hơn 0 (chỉ nhập số VNĐ), vui lòng nhập lại, ví dụ: 1200000.");
+                DatLoiO(tbGiaThueNgay, errGiaThueNgay, LoiSaiDinhDang);
                 return false;
             }
 
             string clean = raw.Replace(",", "").Replace(".", "");
             if (!decimal.TryParse(clean, NumberStyles.Integer, CultureInfo.InvariantCulture, out giaThueNgay) || giaThueNgay < 50000m)
             {
-                DatLoiO(tbGiaThueNgay, errGiaThueNgay, "Giá thuê phải lớn hơn 0 (tối thiểu 50.000đ), vui lòng nhập lại, ví dụ: 1200000.");
+                DatLoiO(tbGiaThueNgay, errGiaThueNgay, LoiSaiDinhDang);
                 return false;
             }
 
@@ -538,17 +504,13 @@ namespace QUAN_LY_THUE_XE.Views
 
             if (!laUrl && !laFile)
             {
-                DatLoiO(tbHinhAnh, errHinhAnh, "Nhập sai định dạng đường dẫn ảnh, vui lòng nhập lại, ví dụ: https://... hoặc bấm Chọn ảnh.");
+                DatLoiO(tbHinhAnh, errHinhAnh, LoiSaiDinhDang);
                 return false;
             }
 
             DatLoiO(tbHinhAnh, errHinhAnh, null);
             return true;
         }
-
-        // ============================================================
-        // SỰ KIỆN LOSTFOCUS (CHỈ BÁO LỖI KHI ĐÃ NHẬP VÀ RỜI Ô) & TEXTCHANGED (GỠ LỖI KHI SỬA)
-        // ============================================================
 
         private void TbBienSo_LostFocus(object sender, RoutedEventArgs e)
         {
@@ -575,6 +537,13 @@ namespace QUAN_LY_THUE_XE.Views
         }
 
         private void CbHangXe_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_dangKhoiTao || _mode == VehicleDialogMode.Detail) return;
+            if (errHangXe.Visibility == Visibility.Visible)
+                DatLoiHangXe(null);
+        }
+
+        private void CbHangXe_TextChanged(object sender, TextChangedEventArgs e)
         {
             if (_dangKhoiTao || _mode == VehicleDialogMode.Detail) return;
             if (errHangXe.Visibility == Visibility.Visible)
