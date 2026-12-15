@@ -30,7 +30,6 @@ namespace QUAN_LY_THUE_XE.ViewModels
         public string TieuDe => "Tìm kiếm & Đặt xe Tự lái";
         public string MoTa => "Chọn khoảng ngày nhận/trả để lọc xe rảnh (+24h đệm), xem mã lực HP, cảnh báo lộ trình và đặt giữ chỗ 30 phút";
 
-        // Giữ tương thích với khung cũ + dùng làm nguồn hiển thị chính
         public ObservableCollection<Xe> DanhSachXeSanSang { get; } = new();
 
         public bool KhongCoXeKhaDung => DanhSachXeSanSang.Count == 0;
@@ -41,10 +40,6 @@ namespace QUAN_LY_THUE_XE.ViewModels
             get => _dangTai;
             set => SetProperty(ref _dangTai, value);
         }
-
-        // ============================================================
-        // BỘ LỌC NGÀY NHẬN / TRẢ, PHÂN KHÚC, MỨC GIÁ & TÌM KIẾM
-        // ============================================================
 
         private DateTime _ngayNhan = DateTime.Today.AddDays(1);
         public DateTime NgayNhan
@@ -73,21 +68,12 @@ namespace QUAN_LY_THUE_XE.ViewModels
             {
                 if (SetProperty(ref _ngayTra, value))
                 {
-                    if (_ngayTra.Date <= _ngayNhan.Date)
-                    {
-                        ThongBaoLoi = "Ngày trả xe phải sau ngày nhận xe ít nhất 1 ngày.";
-                    }
-                    else
-                    {
-                        ThongBaoLoi = string.Empty;
-                        _ = TaiDanhSachXeKhaDungAsync();
-                    }
                     TinhToanChiPhiVaCanhBao();
+                    _ = TaiDanhSachXeKhaDungAsync();
                 }
             }
         }
 
-        // "Tất cả", "Sedan", "SUV", "MPV"
         private string _selectedPhanKhuc = "Tất cả";
         public string SelectedPhanKhuc
         {
@@ -96,7 +82,7 @@ namespace QUAN_LY_THUE_XE.ViewModels
             {
                 if (SetProperty(ref _selectedPhanKhuc, value))
                 {
-                    _ = TaiDanhSachXeKhaDungAsync();
+                    ApDungBoLocGiaVaTuKhoa();
                 }
             }
         }
@@ -311,26 +297,121 @@ namespace QUAN_LY_THUE_XE.ViewModels
         }
         public bool CoThongBaoThanhCong => !string.IsNullOrWhiteSpace(_thongBaoThanhCong);
 
-        private string _thongTinKetQuaLoc = "Đang tìm kiếm xe khả dụng...";
+        private string _thongTinKetQuaLoc = "Đang kiểm tra lịch xe rảnh...";
         public string ThongTinKetQuaLoc
         {
             get => _thongTinKetQuaLoc;
             set => SetProperty(ref _thongTinKetQuaLoc, value);
         }
 
-        // ============================================================
-        // COMMANDS
-        // ============================================================
+        private string _trangThaiThongBaoLoc = "Loading";
+        public string TrangThaiThongBaoLoc
+        {
+            get => _trangThaiThongBaoLoc;
+            set => SetProperty(ref _trangThaiThongBaoLoc, value);
+        }
+
+        private bool _hienThiThongBaoKetQua;
+        public bool HienThiThongBaoKetQua
+        {
+            get => _hienThiThongBaoKetQua;
+            set
+            {
+                if (SetProperty(ref _hienThiThongBaoKetQua, value) && !value)
+                {
+                    IsPopupKetQuaOpen = false;
+                }
+            }
+        }
+
+        private bool _isPopupKetQuaOpen;
+        public bool IsPopupKetQuaOpen
+        {
+            get => _isPopupKetQuaOpen;
+            set => SetProperty(ref _isPopupKetQuaOpen, value);
+        }
+
+        private int _tongSoXeHeThong;
+        public int TongSoXeHeThong
+        {
+            get => _tongSoXeHeThong;
+            set => SetProperty(ref _tongSoXeHeThong, value);
+        }
+
+        private int _soXeRanhTheoNgay;
+        public int SoXeRanhTheoNgay
+        {
+            get => _soXeRanhTheoNgay;
+            set => SetProperty(ref _soXeRanhTheoNgay, value);
+        }
+
+        private int _soXeSedanRanh;
+        public int SoXeSedanRanh
+        {
+            get => _soXeSedanRanh;
+            set => SetProperty(ref _soXeSedanRanh, value);
+        }
+
+        private int _soXeSuvRanh;
+        public int SoXeSuvRanh
+        {
+            get => _soXeSuvRanh;
+            set => SetProperty(ref _soXeSuvRanh, value);
+        }
+
+        private int _soXeMpvRanh;
+        public int SoXeMpvRanh
+        {
+            get => _soXeMpvRanh;
+            set => SetProperty(ref _soXeMpvRanh, value);
+        }
+
+        private string _thoiGianCapNhatLoc = string.Empty;
+        public string ThoiGianCapNhatLoc
+        {
+            get => _thoiGianCapNhatLoc;
+            set => SetProperty(ref _thoiGianCapNhatLoc, value);
+        }
+
+        private string _chuoiKhoangNgayPopup = string.Empty;
+        public string ChuoiKhoangNgayPopup
+        {
+            get => _chuoiKhoangNgayPopup;
+            set => SetProperty(ref _chuoiKhoangNgayPopup, value);
+        }
+
+        private string _thongKeDoiXePopup = string.Empty;
+        public string ThongKeDoiXePopup
+        {
+            get => _thongKeDoiXePopup;
+            set => SetProperty(ref _thongKeDoiXePopup, value);
+        }
+
+        private string _tomTatBoLocDangApDung = string.Empty;
+        public string TomTatBoLocDangApDung
+        {
+            get => _tomTatBoLocDangApDung;
+            set => SetProperty(ref _tomTatBoLocDangApDung, value);
+        }
 
         public ICommand TimXeCommand { get; }
+        public ICommand AnThongBaoKetQuaCommand { get; }
         public ICommand DatLaiBoLocCommand { get; }
         public ICommand SelectPhanKhucCommand { get; }
+        public ICommand ChonPhanKhucTuPopupCommand { get; }
+        public ICommand LamMoiTuPopupCommand { get; }
+        public ICommand DatLaiTuPopupCommand { get; }
         public ICommand ChonTuyenMauCommand { get; }
         public ICommand DatXeCommand { get; }
 
         public CustomerBookingViewModel()
         {
-            TimXeCommand = new RelayCommand(_ => _ = TaiDanhSachXeKhaDungAsync());
+            TimXeCommand = new RelayCommand(_ =>
+            {
+                HienThiThongBaoKetQua = true;
+                _ = TaiDanhSachXeKhaDungAsync();
+            });
+            AnThongBaoKetQuaCommand = new RelayCommand(_ => HienThiThongBaoKetQua = false);
             DatLaiBoLocCommand = new RelayCommand(_ => DatLaiBoLoc());
             SelectPhanKhucCommand = new RelayCommand(p =>
             {
@@ -339,21 +420,56 @@ namespace QUAN_LY_THUE_XE.ViewModels
                     SelectedPhanKhuc = pk;
                 }
             });
+            ChonPhanKhucTuPopupCommand = new RelayCommand(p =>
+            {
+                if (p is string pk && !string.IsNullOrWhiteSpace(pk))
+                {
+                    SelectedPhanKhuc = pk;
+                    IsPopupKetQuaOpen = false;
+                }
+            });
+            LamMoiTuPopupCommand = new RelayCommand(_ =>
+            {
+                IsPopupKetQuaOpen = false;
+                _ = TaiDanhSachXeKhaDungAsync();
+            });
+            DatLaiTuPopupCommand = new RelayCommand(_ =>
+            {
+                IsPopupKetQuaOpen = false;
+                DatLaiBoLoc();
+            });
             ChonTuyenMauCommand = new RelayCommand(ApDungTuyenMau);
             DatXeCommand = new RelayCommand(_ => _ = ThucHienDatXeAsync(), _ => SelectedXe != null && !DangTai);
 
             _ = TaiDanhSachXeKhaDungAsync();
         }
 
-        // ============================================================
-        // XỬ LÝ TÌM XE KHẢ DỤNG & LỊCH RẢNH
-        // ============================================================
-
         public async Task TaiDanhSachXeKhaDungAsync()
         {
+            if (NgayNhan.Date < DateTime.Today)
+            {
+                ThongBaoLoi = "Ngày nhận xe không được nằm trong quá khứ.";
+                TrangThaiThongBaoLoc = "Error";
+                ThongTinKetQuaLoc = "Ngày nhận xe không hợp lệ (ở quá khứ)";
+                ChuoiKhoangNgayPopup = $"{NgayNhan:dd/MM/yyyy} → {NgayTra:dd/MM/yyyy} (chưa hợp lệ)";
+                ThongKeDoiXePopup = "Vui lòng chọn ngày nhận xe từ hôm nay trở đi.";
+                TomTatBoLocDangApDung = TaoChuoiBoLocDangApDung();
+                ThoiGianCapNhatLoc = $"Cập nhật {DateTime.Now:HH:mm:ss}";
+                DanhSachXeSanSang.Clear();
+                OnPropertyChanged(nameof(KhongCoXeKhaDung));
+                SelectedXe = null;
+                return;
+            }
+
             if (NgayTra.Date <= NgayNhan.Date)
             {
                 ThongBaoLoi = "Ngày trả xe phải sau ngày nhận xe ít nhất 1 ngày.";
+                TrangThaiThongBaoLoc = "Error";
+                ThongTinKetQuaLoc = "Ngày trả phải sau ngày nhận ít nhất 1 ngày";
+                ChuoiKhoangNgayPopup = $"{NgayNhan:dd/MM/yyyy} → {NgayTra:dd/MM/yyyy} (chưa hợp lệ)";
+                ThongKeDoiXePopup = "Vui lòng chọn ngày trả xe lớn hơn ngày nhận xe.";
+                TomTatBoLocDangApDung = TaoChuoiBoLocDangApDung();
+                ThoiGianCapNhatLoc = $"Cập nhật {DateTime.Now:HH:mm:ss}";
                 DanhSachXeSanSang.Clear();
                 OnPropertyChanged(nameof(KhongCoXeKhaDung));
                 SelectedXe = null;
@@ -364,25 +480,38 @@ namespace QUAN_LY_THUE_XE.ViewModels
             {
                 DangTai = true;
                 ThongBaoLoi = string.Empty;
+                TrangThaiThongBaoLoc = "Loading";
+                ThongTinKetQuaLoc = "Đang kiểm tra lịch xe rảnh...";
 
                 DateTime mocNhan = NgayNhan.Date.AddHours(8);
                 DateTime mocTra = NgayTra.Date.AddHours(8);
-                string? phanKhucParam = SelectedPhanKhuc == "Tất cả" ? null : SelectedPhanKhuc;
 
-                var ketQua = await Task.Run(async () =>
+                var (xeRanhTatCa, tongSoXe) = await Task.Run(async () =>
                 {
+                    var vehicleService = new VehicleService();
+                    int totalFleet = vehicleService.LayTatCaXe().Count;
+
                     using var context = new AppDbContext();
                     var rentalService = new RentalService(context);
-                    return await rentalService.LayDanhSachXeKhaDungAsync(mocNhan, mocTra, phanKhucParam);
+                    var available = await rentalService.LayDanhSachXeKhaDungAsync(mocNhan, mocTra, null);
+                    return (available, totalFleet);
                 });
 
-                _danhSachXeGocTheoNgay = ketQua;
+                TongSoXeHeThong = tongSoXe;
+                _danhSachXeGocTheoNgay = xeRanhTatCa;
+                SoXeRanhTheoNgay = xeRanhTatCa.Count;
+                SoXeSedanRanh = xeRanhTatCa.Count(x => string.Equals(x.PhanKhuc, "Sedan", StringComparison.OrdinalIgnoreCase));
+                SoXeSuvRanh = xeRanhTatCa.Count(x => string.Equals(x.PhanKhuc, "SUV", StringComparison.OrdinalIgnoreCase));
+                SoXeMpvRanh = xeRanhTatCa.Count(x => string.Equals(x.PhanKhuc, "MPV", StringComparison.OrdinalIgnoreCase));
+
                 ApDungBoLocGiaVaTuKhoa();
             }
             catch (Exception ex)
             {
                 LogService.GhiLoi(ex, "CustomerBookingViewModel.TaiDanhSachXeKhaDungAsync");
                 ThongBaoLoi = $"Không thể tải danh sách xe khả dụng: {ex.Message}";
+                TrangThaiThongBaoLoc = "Error";
+                ThongTinKetQuaLoc = "Không thể tải danh sách xe rảnh";
             }
             finally
             {
@@ -391,9 +520,32 @@ namespace QUAN_LY_THUE_XE.ViewModels
             }
         }
 
+        private string TaoChuoiBoLocDangApDung()
+        {
+            string mucGia = _selectedMucGiaIndex switch
+            {
+                1 => "Dưới 1 triệu/ngày",
+                2 => "1 – 1.5 triệu/ngày",
+                3 => "Trên 1.5 triệu/ngày",
+                _ => "Tất cả mức giá"
+            };
+
+            string kq = $"Phân khúc: {SelectedPhanKhuc} · Giá: {mucGia}";
+            if (!string.IsNullOrWhiteSpace(_searchText))
+            {
+                kq += $" · Từ khóa: '{_searchText.Trim()}'";
+            }
+            return kq;
+        }
+
         private void ApDungBoLocGiaVaTuKhoa()
         {
             IEnumerable<Xe> query = _danhSachXeGocTheoNgay;
+
+            if (!string.Equals(SelectedPhanKhuc, "Tất cả", StringComparison.OrdinalIgnoreCase))
+            {
+                query = query.Where(x => string.Equals(x.PhanKhuc, SelectedPhanKhuc, StringComparison.OrdinalIgnoreCase));
+            }
 
             query = _selectedMucGiaIndex switch
             {
@@ -423,10 +575,20 @@ namespace QUAN_LY_THUE_XE.ViewModels
             }
 
             OnPropertyChanged(nameof(KhongCoXeKhaDung));
-            ThongTinKetQuaLoc = $"Tìm thấy {filtered.Count} xe rảnh từ {NgayNhan:dd/MM/yyyy} đến {NgayTra:dd/MM/yyyy} (đã tính +24h đệm dọn xe)";
+
+            int soNgay = Math.Max(1, (NgayTra.Date - NgayNhan.Date).Days);
+            int soXeBan = Math.Max(0, TongSoXeHeThong - SoXeRanhTheoNgay);
+
+            ChuoiKhoangNgayPopup = $"{NgayNhan:dd/MM/yyyy} → {NgayTra:dd/MM/yyyy} ({soNgay} ngày · đã tính +24h đệm)";
+            ThongKeDoiXePopup = $"Đang hiển thị {filtered.Count} xe phù hợp · Tổng rảnh theo ngày: {SoXeRanhTheoNgay}/{TongSoXeHeThong} xe ({soXeBan} xe bận hoặc bảo trì)";
+            TomTatBoLocDangApDung = TaoChuoiBoLocDangApDung();
+            ThoiGianCapNhatLoc = $"Cập nhật {DateTime.Now:HH:mm:ss}";
 
             if (filtered.Count > 0)
             {
+                TrangThaiThongBaoLoc = "Success";
+                ThongTinKetQuaLoc = $"Tìm thấy {filtered.Count} xe rảnh ({NgayNhan:dd/MM} – {NgayTra:dd/MM} · +24h đệm)";
+
                 var giuLai = maXeDangChon.HasValue
                     ? filtered.FirstOrDefault(x => x.MaXe == maXeDangChon.Value)
                     : null;
@@ -434,6 +596,8 @@ namespace QUAN_LY_THUE_XE.ViewModels
             }
             else
             {
+                TrangThaiThongBaoLoc = "Empty";
+                ThongTinKetQuaLoc = $"Không tìm thấy xe rảnh ({NgayNhan:dd/MM} – {NgayTra:dd/MM})";
                 SelectedXe = null;
             }
         }
@@ -516,6 +680,7 @@ namespace QUAN_LY_THUE_XE.ViewModels
 
         private void DatLaiBoLoc()
         {
+            HienThiThongBaoKetQua = false;
             _ngayNhan = DateTime.Today.AddDays(1);
             _ngayTra = DateTime.Today.AddDays(3);
             _selectedPhanKhuc = "Tất cả";

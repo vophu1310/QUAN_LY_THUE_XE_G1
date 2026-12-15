@@ -1,13 +1,14 @@
-﻿using System;
-using System.Collections.ObjectModel;
-using System.Linq;
-using System.Windows.Input;
 using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
 using QUAN_LY_THUE_XE.Helpers;
 using QUAN_LY_THUE_XE.Services;
 using SkiaSharp;
+using System;
+using System.Collections.ObjectModel;
+using System.Linq;
+using System.Windows.Input;
+using System.Windows.Media;
 
 namespace QUAN_LY_THUE_XE.ViewModels
 {
