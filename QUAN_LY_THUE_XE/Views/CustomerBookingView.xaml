@@ -735,19 +735,61 @@
 
                                     <StackPanel Grid.Column="0">
                                         <TextBlock Text="Tuyến đường dự kiến" FontSize="11" Foreground="#64748B" Margin="0,0,0,3"/>
-                                        <Border Background="White" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="7" Height="34">
-                                            <TextBox Text="{Binding TuyenDuongDuKien, UpdateSourceTrigger=PropertyChanged}"
-                                                     BorderThickness="0" Background="Transparent" Padding="9,0"
-                                                     VerticalContentAlignment="Center" FontSize="12.5" Foreground="#0F172A"/>
+                                        <Border Background="White" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="7" Height="34" Padding="9,0">
+                                            <Grid>
+                                                <TextBlock Text="Ví dụ: TP.HCM - Cần Thơ"
+                                                           Foreground="#94A3B8"
+                                                           FontSize="12"
+                                                           Margin="3,0,0,0"
+                                                           VerticalAlignment="Center"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           IsHitTestVisible="False">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Text, ElementName=tbTuyenDuong}" Value="">
+                                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                                <TextBox x:Name="tbTuyenDuong"
+                                                         Text="{Binding TuyenDuongDuKien, UpdateSourceTrigger=PropertyChanged}"
+                                                         BorderThickness="0" Background="Transparent" Padding="0"
+                                                         VerticalContentAlignment="Center" FontSize="12.5" Foreground="#0F172A"/>
+                                            </Grid>
                                         </Border>
                                     </StackPanel>
 
                                     <StackPanel Grid.Column="2">
                                         <TextBlock Text="Quãng đường (km)" FontSize="11" Foreground="#64748B" Margin="0,0,0,3"/>
-                                        <Border Background="White" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="7" Height="34">
-                                            <TextBox Text="{Binding QuangDuongText, UpdateSourceTrigger=PropertyChanged}"
-                                                     BorderThickness="0" Background="Transparent" Padding="9,0"
-                                                     VerticalContentAlignment="Center" FontSize="12.5" Foreground="#0F172A"/>
+                                        <Border Background="White" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="7" Height="34" Padding="9,0">
+                                            <Grid>
+                                                <TextBlock Text="Ví dụ: 170"
+                                                           Foreground="#94A3B8"
+                                                           FontSize="12"
+                                                           Margin="3,0,0,0"
+                                                           VerticalAlignment="Center"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           IsHitTestVisible="False">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Text, ElementName=tbQuangDuong}" Value="">
+                                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                                <TextBox x:Name="tbQuangDuong"
+                                                         Text="{Binding QuangDuongText, UpdateSourceTrigger=PropertyChanged}"
+                                                         BorderThickness="0" Background="Transparent" Padding="0"
+                                                         VerticalContentAlignment="Center" FontSize="12.5" Foreground="#0F172A"/>
+                                            </Grid>
                                         </Border>
                                     </StackPanel>
                                 </Grid>
